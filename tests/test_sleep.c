@@ -42,7 +42,7 @@ static int fake_nanosleep(const struct timespec *req, struct timespec *rem)
 static int fake_clock_nanosleep(clockid_t clock, int flags,
                                const struct timespec *req, struct timespec *rem)
 {
-    assert(clock == CLOCK_MONOTONIC && flags == TIMER_ABSTIME && rem == NULL);
+    assert(clock == CLOCK_MONOTONIC && (unsigned)flags == TIMER_ABSTIME && rem == NULL);
     assert(req->tv_sec == 0 && req->tv_nsec == 1000);
     ++sleep_calls;
     return fail_sleep ? EIO : (sleep_calls == 1 ? EINTR : 0);

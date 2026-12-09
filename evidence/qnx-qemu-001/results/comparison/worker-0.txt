@@ -1,0 +1,1 @@
+worker_started seconds=25 scheduling_policy=2 scheduling_priority=10

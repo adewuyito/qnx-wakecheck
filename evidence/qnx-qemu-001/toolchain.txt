@@ -1,0 +1,10 @@
+ProductName:		macOS
+ProductVersion:		15.8.1
+BuildVersion:		24H212
+Docker 29.10.1 x86_64
+Ubuntu image sha256:e0fecb16af3103296e00c03c5cc36449f9cdc1250ee5ec1d0356ef0b02bdc050 linux/amd64
+com.qnx.qnx800 8.0.0.00141T202311271501L
+com.qnx.qnx800.host.linux.x86_64.gcc 12.2.0.01008T202610011452L
+com.qnx.qnx800.host.linux.x86_64.qcc 8.0.0.00121T202510081309L
+com.qnx.qnx800.host.mkqnximage 0.6.0.06031T202610011839L
+QNX scheduling policy 2 is SCHED_RR (confirmed in installed SDP sched.h).

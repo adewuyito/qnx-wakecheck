@@ -1,0 +1,36 @@
+[Local home path redacted. Original retained locally.]
+$ QNX_SDP_DIR="$HOME/qnx800" QNX_CONFIG_DIR="$HOME/.qnx" sh scripts/docker.sh qnx-build
+QNX_HOST=<HOME>/qnx800/host/linux/x86_64
+QNX_TARGET=<HOME>/qnx800/target/qnx
+MAKEFLAGS=-I<HOME>/qnx800/target/qnx/usr/include
+Linux 7.0.14-linuxkit
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="22.04"
+VERSION="22.04.5 LTS (Jammy Jellyfish)"
+VERSION_CODENAME=jammy
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=jammy
+Toolchain:  12.2.0	Version:  gcc_ntox86_64
+	
+
+make all build/qnx/qnx-smoke CC="qcc -Vgcc_ntox86_64" BUILD=build/qnx LDLIBS=
+make[1]: Entering directory '/workspace'
+make[1]: Nothing to be done for 'all'.
+make[1]: 'build/qnx/qnx-smoke' is up to date.
+make[1]: Leaving directory '/workspace'
+make build/qnx/test-timing build/qnx/test-sleep build/qnx/fixture-wakecheck CC="qcc -Vgcc_ntox86_64" BUILD=build/qnx LDLIBS=
+make[1]: Entering directory '/workspace'
+make[1]: 'build/qnx/test-timing' is up to date.
+qcc -Vgcc_ntox86_64 -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror tests/test_sleep.c src/timing.c  -o build/qnx/test-sleep
+qcc -Vgcc_ntox86_64 -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror src/main.c src/timing.c tests/fixture_platform.c  -o build/qnx/fixture-wakecheck
+make[1]: Leaving directory '/workspace'
+build/qnx/qnx-wakecheck:  ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=016d725aae62c565983c4ef4d72fb9f6, with debug_info, not stripped
+build/qnx/wakecheck-load: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=77af88a07fb7b8e511515079bab997e5, with debug_info, not stripped
+build/qnx/qnx-smoke:      ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=a8f815eeeec7b7ea98a35a5a30c16b83, with debug_info, not stripped
+exit=0

@@ -1,0 +1,2 @@
+PASS idle CSV: 985 measured wakes, 15 skipped releases, threshold count, nearest-rank p99, max and verdict match summary.
+PASS loaded CSV: 851 measured wakes, 149 skipped releases, threshold count, nearest-rank p99, max and verdict match summary.

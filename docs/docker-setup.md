@@ -12,8 +12,8 @@ The QNX companion repository was inspected at commit `e2b8d0a4871f5f4284bbf9582a
 
 - Uses an unprivileged user, drops capabilities, denies privilege escalation and limits CPU, RAM and process count.
 - Mounts this project read-only, with only `build/` writable.
-- For a QNX cross-build, also mounts the specifically selected SDK and activated QNX configuration read-only. It does not mount the home directory, Docker socket or arbitrary credentials.
-- Disables networking for tests, the paused TCG probe and the cross-build. Local owner-activated licensing is assumed. A floating/network license would need a separately reviewed network configuration.
+- For a QNX build or image generation, mounts the SDK and the activated configuration’s `license/` directory read-only. It copies the license files into the container’s private tmpfs because the tools need a writable configuration. The container discards the copy on exit.
+- Runs the build and guest with Docker networking disabled. The QNX guest has no network adapter. The serial console uses container loopback with no published port.
 - Never copies an SDK or license into an image or the repository, and never accepts a license or activates one.
 
 ## Commands
@@ -50,37 +50,25 @@ sh scripts/docker.sh build-image
 
 The isolated configuration contains only the installed Docker CLI plugin directory, no credentials. Keep this workaround local; another host may not need it. Use the same environment for `linux-test` or `tcg-probe`. The default command uses the owner's existing Docker context normally. Review a credential-helper prompt personally if choosing to use the normal configuration; do not paste passwords into chat.
 
-## Blocked owner step: QNX Software Center and entitlement
+## Licensed SDK setup
 
-No local SDP 8.0 installation with Linux qcc or activated QNX configuration was found. The owner's entitlement status is unknown. Before `qnx-build` can succeed, the owner must:
+For a fresh machine, accept and deploy the SDP 8.0 entitlement in [myQNX](https://www.qnx.com/getqnx). Install **QNX Software Center for macOS Hosts**, sign in and activate the deployed license. Add **QNX Software Development Platform 8.0** (`com.qnx.qnx800`), then add **QNX SDP Host Tools (Linux 64-bit)** under Manage Installation → Available. [QNX’s macOS Docker walkthrough](https://qnx.software/en/blog/2026/how-to-use-macos-to-develop-for-qnx).
 
-1. Obtain/deploy the SDP 8.0 entitlement through [Get QNX](https://www.qnx.com/getqnx) and personally accept the license in myQNX.
-2. Install **QNX Software Center for macOS Hosts** from the [QNX Download Center](https://www.qnx.com/download/index.html). This installation has not been performed or approved by the owner in this session. The article links its download entry; choose the macOS installer rather than Linux.
-3. Sign into QSC, activate the deployed license, add **QNX Software Development Platform 8.0** (`com.qnx.qnx800`), and then add **QNX SDP Host Tools (Linux 64-bit)** from Manage Installation → Available. Inspect QSC's actual download/install size before proceeding; no 80 GiB Docker requirement is asserted.
-
-After those owner-controlled steps, set the actual installed directories and run:
+Rebuild the development image after updating this checkout. The image registers the invoking UID and GID so SDK helpers can resolve the non-root user. From the project root, adjust the SDK paths if needed:
 
 ```sh
-QNX_SDP_DIR="$HOME/qnx800" QNX_CONFIG_DIR="$HOME/.qnx" \
-sh scripts/docker.sh qnx-build > qnx-container-build.txt 2>&1
-status=$?
-printf '%s\n' "$status" > qnx-container-build.exit
+sh scripts/docker.sh build-image
+export QNX_SDP_DIR="$HOME/qnx800"
+export QNX_CONFIG_DIR="$HOME/.qnx"
+sh scripts/docker.sh qnx-build
+sh scripts/docker.sh qnx-image
+sh scripts/docker.sh qnx-run
 ```
 
-Use a new evidence directory for those logs. The launcher checks for the Linux qcc file before executing Docker. The container sources `qnxsdp-env.sh`, verifies that `QNX_HOST` points to Linux x86_64 tools, prints versions, cross-builds the CLI/load/smoke and compiles target tests. It does **not** execute target binaries on Linux. Read-only licensing may expose an activation/cache requirement; report its actual error rather than widening mounts or changing license state automatically.
+`qnx-build` checks the Linux host tools, prints the qcc variant version, and builds the app, smoke program and tests. `qnx-image` stages those files in the data partition and builds a headless x86-64 QNX image using the installed `mkqnximage`. It creates `build/qnx-guest` only if absent. After rebuilding the application or changing the target scripts, move the existing guest directory aside before generating a new image.
 
-## Actual QNX runtime gate
+`qnx-run` boots that image with QEMU TCG, one vCPU and 512 MiB RAM. It uses a snapshot of the guest disk and sends the test command over the serial console. The guest runs `qnx-smoke` first, verifies the QNX version, runs the test suite and then captures idle and load. It returns the results archive over the same console. Inspect the reported `build/qnx-guest/run.*/results/` directory for the individual exit codes, guest logs and raw comparison CSVs. The wrapper checks the run completed, while the two verdict files record whether the budget held.
 
-Once the licensed SDK is available, the next target experiment is a minimal x86_64 QNX 8.0 image under the installed QEMU with TCG. A container is the Linux build/emulator host, not the QNX target.
+The emulator is suitable for verifying functionality. Treat its latency values as observations of the recorded run and configuration. Preserve the raw console output and generated image under ignored `build/`. The SDK and license stay outside the repository.
 
-Generate the image in a fresh directory under `build/` using the installed SDP's `mkqnximage --type=qemu --arch=x86_64 --graphics=no` workflow. Inspect that version's `--help`, generated disk format and launch script. Then prepare and record the exact headless launch command with `-accel tcg`, one virtual CPU and suitable RAM. Do not assume nested KVM is available. Generated image names, firmware and disk arguments remain unverified until the licensed generator can run.
-
-For a guest with SSH, use QEMU user networking with a guest SSH forward, and bind the Docker-published port only to `127.0.0.1`. This needs a separate runtime invocation with networking; the current `--network none` build/test runner intentionally has no published port. Alternatively use the guest serial console. No privileged container, KVM device or host-wide network is needed for the proposed TCG experiment.
-
-Only after the guest identifies itself as QNX 8.0 and actually executes `qnx-smoke` does the runtime milestone pass. Preserve the image/toolchain versions, full emulator command, guest OS/version, smoke output and exit, then the same-target idle/load measurements. QEMU/TCG proves functionality, not production hardware latency or a worst-case bound. The December 10 go/no-go gate remains unchanged.
-
-## Verified attempt
-
-The image build and Linux deterministic suite succeeded. A live Linux CLI smoke executed the absolute-sleep path and reported budget FAIL (exit 1). The paused TCG initialization probe also succeeded. **No QNX cross-build or QNX guest execution has succeeded.** Full commands, versions, outputs and exit files are in `evidence/docker-attempt-001/`; see [the environment record](environment.md).
-
-The last storage snapshot has about 12 GiB free on the Mac. Image creation is complete, but licensed SDK and guest-image sizes remain unknown. Inspect those actual sizes in QSC rather than applying the old desktop VM allowance. The setup record distinguishes Linux tests, emulator initialization, cross-build, and QNX execution separately.
+See the [environment record](environment.md) for the observed toolchain and target results.

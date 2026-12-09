@@ -1,6 +1,6 @@
 # Verification evidence
 
-These files record real host validation and explicitly labelled simulated tests. **No successful QNX cross-build or QNX runtime test is included.** Linux-container execution and paused QEMU initialization are separate from a booted QNX target.
+These files record host checks, simulated fixtures and a real QNX 8.0.0 guest run. The initial host and Docker directories predate the QNX target. For the current QNX verification, see the environment record below.
 
 Before the initial private GitHub push, logs containing the developer's absolute home/workspace paths, Docker socket path or session identifier were copied to ignored local storage at `.local/evidence-originals/`, preserving their relative paths. The versioned copies carry a redaction banner and replace only those local identifiers with labelled placeholders. Timing values, toolchain/OS versions, commands apart from their redacted paths, and exit codes remain unchanged. Full originals remain on the owner's machine; they are not uploaded.
 

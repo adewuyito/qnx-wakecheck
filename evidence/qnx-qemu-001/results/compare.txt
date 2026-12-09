@@ -1,0 +1,1 @@
+Captured comparison/idle.txt and comparison/loaded.txt; inspect .exit files (harness success is not a budget PASS).

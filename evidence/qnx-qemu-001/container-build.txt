@@ -1,0 +1,41 @@
+[Local home path redacted. Original retained locally.]
+context "desktop-linux": context not found: open <HOME>/.t3/scratch/2026-12-08-you-are-my-coding-partner-d6ca1a16/build/docker-anonymous-client/contexts/meta/fe9c6bd7a66301f49ca9b6a70b217107cd1284598bfc254700c989b916da791e/meta.json: no such file or directory
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 866B 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 54B 0.0s done
+#3 DONE 0.1s
+
+#4 [1/4] FROM docker.io/library/ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+#4 resolve docker.io/library/ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+#4 resolve docker.io/library/ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb 0.3s done
+#4 DONE 0.3s
+
+#5 [2/4] RUN apt-get update     && apt-get install -y --no-install-recommends        build-essential ca-certificates file libncurses5        qemu-system-x86 qemu-utils openssh-client     && rm -rf /var/lib/apt/lists/*
+#5 CACHED
+
+#6 [3/4] RUN if ! getent group "20" >/dev/null; then groupadd --gid "20" wakecheck; fi     && if ! getent passwd "501" >/dev/null; then          useradd --uid "501" --gid "20" --home-dir /home/wakecheck --no-create-home wakecheck;        fi
+#6 DONE 0.9s
+
+#7 [4/4] WORKDIR /workspace
+#7 DONE 0.1s
+
+#8 exporting to image
+#8 exporting layers
+#8 exporting layers 0.3s done
+#8 exporting manifest sha256:ec7f6d81977abf5b05932e56a6a23bdde5a091d5501c5b7239b2e729f48fd52d 0.1s done
+#8 exporting config sha256:84f9abbd40a1c6c902a20ba52b8d3841b2e940f5bb2840f93da6789ec661b2ed 0.1s done
+#8 exporting attestation manifest sha256:dc823efa2bc4cb608a1d38512d131e7a239238e4b2b54ddc7b6f3266c5f773d3 0.1s done
+#8 exporting manifest list sha256:e0fecb16af3103296e00c03c5cc36449f9cdc1250ee5ec1d0356ef0b02bdc050
+#8 exporting manifest list sha256:e0fecb16af3103296e00c03c5cc36449f9cdc1250ee5ec1d0356ef0b02bdc050 0.0s done
+#8 naming to docker.io/library/qnx-wakecheck-dev:ubuntu22.04 done
+#8 unpacking to docker.io/library/qnx-wakecheck-dev:ubuntu22.04
+#8 unpacking to docker.io/library/qnx-wakecheck-dev:ubuntu22.04 0.2s done
+#8 DONE 1.0s

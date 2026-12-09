@@ -1,0 +1,128 @@
+[Local home path redacted. Original retained locally.]
+$ QNX_SDP_DIR="$HOME/qnx800" QNX_CONFIG_DIR="$HOME/.qnx" sh scripts/docker.sh qnx-image
+QNX_HOST=<HOME>/qnx800/host/linux/x86_64
+QNX_TARGET=<HOME>/qnx800/target/qnx
+MAKEFLAGS=-I<HOME>/qnx800/target/qnx/usr/include
++ mkqnximage --type=qemu --arch=x86_64 --boot-mode=qemu --graphics=no --cpu=1 --ram=512M --ssh-ident=none --noprompt
+Options changed
+Could not determine IP address of build machine. Will not be able to automatically detect IP address.
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    <HOME>/qnx800/target/qnx
+
+Options with non-default values:
+
+--boot-mode='qemu'
+--cpu='1'
+--ram='512M'
+
+For full list of options, run "mkqnximage --options"
++ mkqnximage --options
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    <HOME>/qnx800/target/qnx
+
+Options with default values:
+
+--aarch64-version='8'
+--ablelock='yes'
+--arch='x86_64'
+--aslr='yes'
+--assumed-ip='none'
+--boot-size='0'
+--build='all'
+--certicom='no'
+--copy='all'
+--copy-dest='none'
+--cryptodev='no'
+--data-inodes='3000'
+--data-size='60'
+--extra-dirs='none'
+--graphics='no'
+--guest='none'
+--hostname='noname'
+--io-sock-diag='no'
+--ip='dhcp'
+--nfs='no'
+--part-sizes='full'
+--pathtrust='no'
+--perl='no'
+--pkcs11='no'
+--policy='none'
+--proc='no'
+--python='no'
+--qaudit='no'
+--qcfs='no'
+--qfim='no'
+--qh-config='no'
+--qtd='no'
+--qtsafefs='no'
+--qvm='no'
+--repos='$QNX_STAGE_nto:$QNX_TARGET'
+--root='no'
+--sanitizers='no'
+--secpol='no'
+--secure-data='no'
+--secure-procfs='yes'
+--slm='no'
+--sshd-pregen='yes'
+--sys-inodes='1000'
+--sys-size='20'
+--tcg='no'
+--time-servers='pool.ntp.org'
+--tomcrypt='no'
+--type='qemu'
+--tz='UTC0'
+--union='yes'
+--update='all'
+--usb='yes'
+--users='root:qnxuser:user1:user2:user3:user4:user5:user6'
+--valgrind='no'
+--zoneinfo='no'
+
+Options with non-default values:
+
+--boot-mode='qemu'
+--cpu='1'
+--macaddr='52:54:00:b8:a9:5d'
+--ram='512M'
+--ssh-ident='none'
++ qemu-img info output/disk-qemu.vmdk
+image: output/disk-qemu.vmdk
+file format: vmdk
+virtual size: 150 MiB (157084160 bytes)
+disk size: 143 MiB
+Format specific information:
+    cid: 4294967295
+    parent cid: 4294967295
+    create type: monolithicFlat
+    extents:
+        [0]:
+            virtual size: 157084160
+            filename: output/disk-qemu
+            format: FLAT
+exit=0

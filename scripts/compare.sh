@@ -36,7 +36,8 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 2' HUP INT TERM
-seconds=$(((period * samples + 999) / 1000 + 3))
+# Allow for warmup, process startup, and writing evidence on slow emulators.
+seconds=$(((period * samples + 999) / 1000 + 15))
 {
     date -u '+captured_utc=%Y-%m-%dT%H:%M:%SZ'
     printf 'target=%s\nworkers=%s\nworker_seconds=%s\nwarmup_seconds=1\n' "$label" "$workers" "$seconds"
