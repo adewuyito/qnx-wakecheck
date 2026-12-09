@@ -1,0 +1,2 @@
+$ sh scripts/docker.sh qnx-build (QNX_SDP_DIR and QNX_CONFIG_DIR not configured)
+Set QNX_SDP_DIR and QNX_CONFIG_DIR to the installed SDK and owner-activated configuration

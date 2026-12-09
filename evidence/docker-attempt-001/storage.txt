@@ -1,0 +1,8 @@
+[Shareable copy: local home/workspace paths and session IDs redacted. Original retained locally; see evidence/README.md.]
+Development image ID=sha256:f9a72b2816b3a122a32a3cdb6f42d609e923d51a2a90f935d9b93a8748753a04
+Docker reported image Size=167137240 bytes
+$ df -h .
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk1s2   466Gi   435Gi    12Gi    98%    6.6M  125M    5%   /System/Volumes/Data
+$ du -h <HOME>/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw
+1.6G	<HOME>/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw

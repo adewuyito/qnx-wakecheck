@@ -1,0 +1,13 @@
+[Shareable copy: local home/workspace paths and session IDs redacted. Original retained locally; see evidence/README.md.]
+LIVE LINUX HOST SMOKE ONLY, NOT QNX RUNTIME.
+$ docker run --rm --pull never --init --platform linux/amd64 --network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --cpus 2 --memory 1g --user 501:20 --mount type=bind,source=<WORKSPACE>,target=/workspace,readonly --mount type=bind,source=<WORKSPACE>/build,target=/workspace/build --workdir /workspace qnx-wakecheck-dev:ubuntu22.04 ./build/docker-linux/qnx-wakecheck --period-ms 10 --budget-us 1000 --samples 10 --csv build/docker-linux/live-smoke.csv
+QNX Wakecheck 0.1.0
+backend=non-QNX HOST ONLY: CLOCK_MONOTONIC clock_nanosleep TIMER_ABSTIME
+build_compiler=11.4.0
+os=Linux release=6.12.54-linuxkit version=#1 SMP PREEMPT_DYNAMIC Tue Nov  4 21:39:03 UTC 2025 machine=x86_64
+cpus_online=8 scheduling_policy=0 scheduling_priority=0
+clock_resolution_ns=1000000
+period_ms=10 budget_us=1000 scheduled_releases=10
+sample_count=10 skipped_releases=0 skipped_before_sleep=0
+p99_lateness_ns=8445480 max_lateness_ns=8445480
+over_budget=5 result=FAIL

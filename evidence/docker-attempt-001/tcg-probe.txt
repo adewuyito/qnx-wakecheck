@@ -1,0 +1,7 @@
+UTC 2026-12-08T23:04:28.330319+00:00
+$ sh scripts/docker.sh tcg-probe
+TCG INITIALIZATION PROBE ONLY; NO QNX IMAGE IS BOOTED
+QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)
+Copyright (c) 2003-2021 Fabrice Bellard and the QEMU Project developers
+qemu-system-x86_64: terminating on signal 15 from pid 10 (timeout)
+qemu_exit=124 (124 expected: deliberately stopped paused emulator)

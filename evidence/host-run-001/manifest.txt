@@ -1,0 +1,13 @@
+captured_utc=2026-12-08T22:36:35Z
+target=macOS 15.8.1 Intel HOST ONLY; not QNX
+workers=8
+worker_seconds=4
+warmup_seconds=1
+period_ms=10
+budget_us=1000
+scheduled_releases=100
+affinity=inherited; no affinity, scheduling policy or priority changes by harness
+load=one integer-loop process per worker; 4096 operations between monotonic clock checks
+command=build/host/qnx-wakecheck --period-ms 10 --budget-us 1000 --samples 100 --csv RUN.csv
+Darwin MacBookAir 24.6.0 Darwin Kernel Version 24.6.0: Fri Sep 18 02:14:34 PDT 2026; root:xnu-11417.140.69.712.69~10/RELEASE_X86_64 x86_64
+complete=1

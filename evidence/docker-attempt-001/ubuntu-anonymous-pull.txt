@@ -1,0 +1,11 @@
+[Shareable copy: local home/workspace paths and session IDs redacted. Original retained locally; see evidence/README.md.]
+Public image pull using isolated anonymous client config; normal Docker settings unchanged.
+$ docker --config <WORKSPACE>/build/docker-anonymous-client --host unix://<HOME>/.docker/run/docker.sock pull --platform linux/amd64 ubuntu:22.04
+22.04: Pulling from library/ubuntu
+ba082564e660: Pulling fs layer
+4725194cdf49: Download complete
+ba082564e660: Download complete
+ba082564e660: Pull complete
+Digest: sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+Status: Downloaded newer image for ubuntu:22.04
+docker.io/library/ubuntu:22.04

@@ -1,0 +1,2 @@
+$ sh scripts/docker.sh qnx-build (QNX_SDP_DIR and QNX_CONFIG_DIR not configured)
+scripts/docker.sh: line 45: QNX_SDP_DIR: Set the absolute path to the installed SDP with Linux host tools

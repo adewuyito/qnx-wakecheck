@@ -1,0 +1,15 @@
+mkdir -p build/sanitized
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O1 -g -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer src/main.c src/timing.c src/platform.c -pthread -o build/sanitized/qnx-wakecheck
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O1 -g -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer src/load.c src/timing.c src/platform.c -pthread -o build/sanitized/wakecheck-load
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O1 -g -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_timing.c src/timing.c -pthread -o build/sanitized/test-timing
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O1 -g -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_sleep.c src/timing.c -pthread -o build/sanitized/test-sleep
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -DWC_TEST_ABSOLUTE -O1 -g -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_sleep.c src/timing.c -pthread -o build/sanitized/test-sleep-absolute
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O1 -g -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer src/main.c src/timing.c tests/fixture_platform.c -pthread -o build/sanitized/fixture-wakecheck
+build/sanitized/test-timing
+PASS timing math, normalization, overflow, equality, nearest-rank p99, skips, input
+build/sanitized/test-sleep
+PASS simulated sleep interruption retries, fixed deadline, error propagation
+build/sanitized/test-sleep-absolute
+PASS simulated sleep interruption retries, fixed deadline, error propagation
+sh tests/cli.sh build/sanitized
+PASS CLI validation, CSV, percentile sorting, exit codes, simulated missed releases and errors

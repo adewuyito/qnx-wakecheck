@@ -1,0 +1,9 @@
+HOST-ONLY VALIDATION. Not QNX runtime evidence.
+Target: local Intel MacBookAir, macOS 15.8.1, Intel Core i5-1030NG7.
+CPU: 8 online logical CPUs; no affinity restriction set by Wakecheck.
+Scheduling: inherited default; actual policy/priority are in idle.txt, loaded.txt and worker logs.
+Load: 8 worker processes; native macOS execution, no VM.
+Background applications were not isolated; no real-time tuning or memory locking.
+Power state/frequency and other host load were not controlled.
+Build toolchain: Apple clang 16.0.0, Xcode command-line toolchain; GNU Make 3.81.
+These runs validate the harness and host fallback only.

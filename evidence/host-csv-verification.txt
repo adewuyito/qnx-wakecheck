@@ -1,0 +1,3 @@
+PASS idle: independently recomputed timestamps, fixed schedule, counts, skips, nearest-rank p99, maximum, threshold and verdict from actual host CSV
+PASS loaded: independently recomputed timestamps, fixed schedule, counts, skips, nearest-rank p99, maximum, threshold and verdict from actual host CSV
+PASS complete manifest and matching idle/load scheduling settings

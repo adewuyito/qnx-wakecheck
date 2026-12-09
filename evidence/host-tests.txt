@@ -1,0 +1,10 @@
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror src/main.c src/timing.c src/platform.c -pthread -o build/host/qnx-wakecheck
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror src/main.c src/timing.c tests/fixture_platform.c -pthread -o build/host/fixture-wakecheck
+build/host/test-timing
+PASS timing math, normalization, overflow, equality, nearest-rank p99, skips, input
+build/host/test-sleep
+PASS simulated sleep interruption retries, fixed deadline, error propagation
+build/host/test-sleep-absolute
+PASS simulated sleep interruption retries, fixed deadline, error propagation
+sh tests/cli.sh build/host
+PASS CLI validation, CSV, percentile sorting, exit codes, simulated missed releases and errors

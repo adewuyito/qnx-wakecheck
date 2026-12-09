@@ -1,0 +1,1 @@
+Captured evidence/host-run-001/idle.txt and evidence/host-run-001/loaded.txt; inspect .exit files (harness success is not a budget PASS).

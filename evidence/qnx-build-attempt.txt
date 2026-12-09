@@ -1,0 +1,9 @@
+$ make qnx
+/Applications/Xcode.app/Contents/Developer/usr/bin/make all build/qnx/qnx-smoke CC="qcc -Vgcc_ntox86_64" BUILD=build/qnx LDLIBS=
+mkdir -p build/qnx
+qcc -Vgcc_ntox86_64 -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror src/main.c src/timing.c src/platform.c  -o build/qnx/qnx-wakecheck
+make[1]: qcc: No such file or directory
+make[1]: *** [build/qnx/qnx-wakecheck] Error 1
+make: *** [qnx] Error 2
+exit=2
+NOT a successful QNX cross-build or runtime test.

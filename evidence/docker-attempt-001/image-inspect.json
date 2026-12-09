@@ -1,0 +1,45 @@
+[
+    {
+        "Id": "sha256:f9a72b2816b3a122a32a3cdb6f42d609e923d51a2a90f935d9b93a8748753a04",
+        "RepoTags": [
+            "qnx-wakecheck-dev:ubuntu22.04"
+        ],
+        "RepoDigests": [
+            "qnx-wakecheck-dev@sha256:f9a72b2816b3a122a32a3cdb6f42d609e923d51a2a90f935d9b93a8748753a04"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-08T23:02:29.682080784Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            ],
+            "Cmd": [
+                "bash"
+            ],
+            "WorkingDir": "/workspace",
+            "Labels": {
+                "org.opencontainers.image.version": "22.04"
+            },
+            "ArgsEscaped": true
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 167137240,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:af272fa34b9eaf77b9456d49daa4d157829b4e27b91a79d1fe5602a1556635ad",
+                "sha256:2bebb5dfba087e6955a00f62b9482a887146fb2d9fe54272aae4d7aaa1227443",
+                "sha256:3c9671b0475b65681c22438ab3ee854a80b233c5ae488a939c91183abd69308f"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-08T23:03:33.441030034Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:f9a72b2816b3a122a32a3cdb6f42d609e923d51a2a90f935d9b93a8748753a04",
+            "size": 855
+        }
+    }
+]

@@ -1,0 +1,10 @@
+QNX Wakecheck 0.1.0
+backend=macOS HOST ONLY: monotonic deadline with relative nanosleep fallback
+build_compiler=Apple LLVM 16.0.0 (clang-1600.0.26.6)
+os=Darwin release=24.6.0 version=Darwin Kernel Version 24.6.0: Fri Sep 18 02:14:34 PDT 2026; root:xnu-11417.140.69.712.69~10/RELEASE_X86_64 machine=x86_64
+cpus_online=8 scheduling_policy=1 scheduling_priority=31
+clock_resolution_ns=1000
+period_ms=10 budget_us=1000 scheduled_releases=100
+sample_count=100 skipped_releases=0 skipped_before_sleep=0
+p99_lateness_ns=2376000 max_lateness_ns=2414000
+over_budget=49 result=FAIL

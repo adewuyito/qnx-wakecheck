@@ -1,0 +1,42 @@
+UTC 2026-12-08T23:04:22.177455+00:00
+$ sh scripts/docker.sh linux-test
+LINUX CONTAINER HOST TEST ONLY; NOT QNX RUNTIME
+Linux 501eec26e61a 6.12.54-linuxkit #1 SMP PREEMPT_DYNAMIC Tue Nov  4 21:39:03 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="22.04"
+VERSION="22.04.5 LTS (Jammy Jellyfish)"
+VERSION_CODENAME=jammy
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=jammy
+cc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+GNU Make 4.3
+Built for x86_64-pc-linux-gnu
+Copyright (C) 1988-2020 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+mkdir -p build/docker-linux
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror src/main.c src/timing.c src/platform.c -pthread -o build/docker-linux/qnx-wakecheck
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror src/load.c src/timing.c src/platform.c -pthread -o build/docker-linux/wakecheck-load
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror tests/test_timing.c src/timing.c -pthread -o build/docker-linux/test-timing
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror tests/test_sleep.c src/timing.c -pthread -o build/docker-linux/test-sleep
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -DWC_TEST_ABSOLUTE -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror tests/test_sleep.c src/timing.c -pthread -o build/docker-linux/test-sleep-absolute
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror src/main.c src/timing.c tests/fixture_platform.c -pthread -o build/docker-linux/fixture-wakecheck
+build/docker-linux/test-timing
+PASS timing math, normalization, overflow, equality, nearest-rank p99, skips, input
+build/docker-linux/test-sleep
+PASS simulated sleep interruption retries, fixed deadline, error propagation
+build/docker-linux/test-sleep-absolute
+PASS simulated sleep interruption retries, fixed deadline, error propagation
+sh tests/cli.sh build/docker-linux
+PASS CLI validation, CSV, percentile sorting, exit codes, simulated missed releases and errors
