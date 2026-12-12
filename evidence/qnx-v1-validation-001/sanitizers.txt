@@ -1,0 +1,16 @@
+build/v1-sanitized/test-timing
+PASS timing math, normalization, overflow, equality, nearest-rank p99, skips, input
+build/v1-sanitized/test-sleep
+PASS simulated sleep interruption retries, fixed deadline, error propagation
+build/v1-sanitized/test-sleep-absolute
+PASS simulated sleep interruption retries, fixed deadline, error propagation
+sh tests/cli.sh build/v1-sanitized
+PASS CLI validation, CSV, percentile sorting, exit codes, simulated missed releases and errors
+sh tests/release_gate.sh examples/release-gate/qualify.sh build/v1-sanitized/fixture-wakecheck
+PASS release gate outcomes 0, 1 and 2, artifact retention and simulation marker
+python3 tests/test_tools.py build/v1-sanitized
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 6.720s
+
+OK

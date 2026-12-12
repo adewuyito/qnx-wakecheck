@@ -1,0 +1,2 @@
+worker_started seconds=45 scheduling_policy=2 scheduling_priority=10
+worker_complete seconds=45 checksum=2951322836385927169

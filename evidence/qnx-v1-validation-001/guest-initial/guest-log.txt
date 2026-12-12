@@ -1,0 +1,33 @@
+$ WAKECHECK_QNX_VALIDATION=1 sh scripts/docker.sh qnx-run
+QNX run directory: /workspace/build/qnx-guest-v1/run.nOhlqd
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QNX runtime smoke: QNX 8.0.0 2026/10/30-09:10:05EDT x86pc
+deadline=38.657147259 wake=38.659025413
+Captured comparison/idle.txt and comparison/loaded.txt; inspect .exit files (harness success is not a budget PASS).
+QNX Wakecheck 1.0.0
+backend=QNX: CLOCK_MONOTONIC clock_nanosleep TIMER_ABSTIME
+build_compiler=12.2.0
+os=QNX release=8.0.0 version=2026/10/30-09:10:05EDT machine=x86pc
+cpus_online=1 scheduling_policy=2 scheduling_priority=10
+scheduling_policy_name=SCHED_RR build_target=qnx clock=CLOCK_MONOTONIC
+clock_resolution_ns=1000000
+period_ms=10 budget_us=1000 scheduled_releases=200
+sample_count=197 skipped_releases=3 skipped_before_sleep=0
+p99_lateness_ns=18482803 max_lateness_ns=21123163
+min_lateness_ns=1007889 p50_lateness_ns=1930755 p90_lateness_ns=2737146 p95_lateness_ns=3024266 mean_lateness_ns=2209420
+longest_skip_sequence=2 skip_percentage=1.5000 over_budget_percentage=100.0000
+over_budget=197 result=FAIL
+QNX Wakecheck 1.0.0
+backend=QNX: CLOCK_MONOTONIC clock_nanosleep TIMER_ABSTIME
+build_compiler=12.2.0
+os=QNX release=8.0.0 version=2026/10/30-09:10:05EDT machine=x86pc
+cpus_online=1 scheduling_policy=2 scheduling_priority=10
+scheduling_policy_name=SCHED_RR build_target=qnx clock=CLOCK_MONOTONIC
+clock_resolution_ns=1000000
+period_ms=10 budget_us=1000 scheduled_releases=200
+sample_count=183 skipped_releases=17 skipped_before_sleep=0
+p99_lateness_ns=39484501 max_lateness_ns=89363565
+min_lateness_ns=1157073 p50_lateness_ns=4150602 p90_lateness_ns=6274046 p95_lateness_ns=7783809 mean_lateness_ns=4564283
+longest_skip_sequence=8 skip_percentage=8.5000 over_budget_percentage=100.0000
+over_budget=183 result=FAIL
+runner_exit=0

@@ -1,0 +1,4 @@
+PASS guest idle: CSV, JSON, stdout, wake/skip accounting and exit 1 agree
+PASS guest loaded: CSV, JSON, stdout, wake/skip accounting and exit 1 agree
+PASS guest-initial idle: CSV, JSON, stdout, wake/skip accounting and exit 1 agree
+PASS guest-initial loaded: CSV, JSON, stdout, wake/skip accounting and exit 1 agree

@@ -1,0 +1,4 @@
+QNX 8.0 x86_64 guest in QEMU TCG inside Ubuntu 22.04 Docker Desktop on an Intel Mac.
+512 MiB RAM and one virtual CPU. One CPU load worker competes with the probe.
+Scheduling and affinity are inherited and unchanged between runs.
+Background host load was not isolated. The target is an emulator.

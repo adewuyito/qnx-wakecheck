@@ -37,21 +37,26 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 2' HUP INT TERM
 # Allow for warmup, process startup, and writing evidence on slow emulators.
-seconds=$(((period * samples + 999) / 1000 + 15))
+nominal_seconds=$(((period * samples + 999) / 1000))
+seconds=${WAKECHECK_WORKER_SECONDS:-$((nominal_seconds + 15))}
+validate "$seconds" "$((nominal_seconds + 2))" 3600
 {
     date -u '+captured_utc=%Y-%m-%dT%H:%M:%SZ'
     printf 'target=%s\nworkers=%s\nworker_seconds=%s\nwarmup_seconds=1\n' "$label" "$workers" "$seconds"
     printf 'period_ms=%s\nbudget_us=%s\nscheduled_releases=%s\n' "$period" "$budget" "$samples"
     echo 'affinity=inherited; no affinity, scheduling policy or priority changes by harness'
     echo 'load=one integer-loop process per worker; 4096 operations between monotonic clock checks'
-    printf 'command=%s/qnx-wakecheck --period-ms %s --budget-us %s --samples %s --csv RUN.csv\n' "$bin" "$period" "$budget" "$samples"
+    printf 'command=%s/qnx-wakecheck --period-ms %s --budget-us %s --samples %s --csv RUN.csv' "$bin" "$period" "$budget" "$samples"
+    if [ "${WAKECHECK_CAPTURE_JSON:-0}" = 1 ]; then printf ' --json RUN.json'; fi
+    printf '\n'
     uname -a
 } >"$out/manifest.txt"
 measure() {
     name=$1
     status=0
-    "$bin/qnx-wakecheck" --period-ms "$period" --budget-us "$budget" --samples "$samples" \
-        --csv "$out/$name.csv" >"$out/$name.txt" 2>"$out/$name.stderr" || status=$?
+    set -- --period-ms "$period" --budget-us "$budget" --samples "$samples" --csv "$out/$name.csv"
+    if [ "${WAKECHECK_CAPTURE_JSON:-0}" = 1 ]; then set -- "$@" --json "$out/$name.json"; fi
+    "$bin/qnx-wakecheck" "$@" >"$out/$name.txt" 2>"$out/$name.stderr" || status=$?
     printf '%s\n' "$status" >"$out/$name.exit"
     if [ "$status" -gt 1 ]; then
         echo "Measurement error in $name; inspect $out/$name.stderr" >&2

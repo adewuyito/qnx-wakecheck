@@ -2,6 +2,19 @@
 # Run inside Docker. Use the guest's serial console over container loopback.
 set -eu
 guest=/workspace/build/qnx-guest
+check=/data/home/root/wakecheck/check.sh
+capture_timeout=90
+if [ "${WAKECHECK_QNX_MATRIX:-0}" = 1 ]; then
+    guest=/workspace/build/qnx-guest-matrix
+    check="$check matrix"
+    # The serial export follows all six pairs and can take several minutes.
+    capture_timeout=1200
+fi
+if [ "${WAKECHECK_QNX_VALIDATION:-0}" = 1 ]; then
+    guest=/workspace/build/qnx-guest-v1
+    check="$check validation"
+    capture_timeout=180
+fi
 image=$guest/image
 out=$(mktemp -d "$guest/run.XXXXXX")
 printf 'QNX run directory: %s\n' "$out"
@@ -37,10 +50,10 @@ until grep -qs 'Startup complete' "$out/serial.txt"; do
 done
 
 exec 3<>/dev/tcp/127.0.0.1/4555
-printf '\rsh /data/home/root/wakecheck/check.sh\r' >&3
+printf '\rsh %s\r' "$check" >&3
 in_archive=0
 received=0
-end=$((SECONDS + 90))
+end=$((SECONDS + capture_timeout))
 while (( SECONDS < end )); do
     if ! IFS= read -r -t 2 line <&3; then
         kill -0 "$qemu_pid" 2>/dev/null || break
@@ -65,7 +78,10 @@ base64 -d "$out/results.b64" > "$out/results.tar.gz"
 mkdir "$out/results"
 tar -xzf "$out/results.tar.gz" -C "$out/results"
 cat "$out/results/uname.txt" "$out/results/smoke.txt"
+if [ -f "$out/results/matrix.txt" ]; then cat "$out/results/matrix.txt"; fi
 if [ -f "$out/results/compare.txt" ]; then cat "$out/results/compare.txt"; fi
 checks_status=$(cat "$out/results/checks.exit")
 if [ "$checks_status" -ne 0 ]; then exit "$checks_status"; fi
-cat "$out/results/comparison/idle.txt" "$out/results/comparison/loaded.txt"
+if [ -d "$out/results/comparison" ]; then
+    cat "$out/results/comparison/idle.txt" "$out/results/comparison/loaded.txt"
+fi

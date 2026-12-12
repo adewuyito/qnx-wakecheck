@@ -1,0 +1,13 @@
+image: /workspace/build/qnx-guest-matrix/image/output/disk-qemu.vmdk
+file format: vmdk
+virtual size: 150 MiB (157084160 bytes)
+disk size: 139 MiB
+Format specific information:
+    cid: 4294967295
+    parent cid: 4294967295
+    create type: monolithicFlat
+    extents:
+        [0]:
+            virtual size: 157084160
+            filename: /workspace/build/qnx-guest-matrix/image/output/disk-qemu
+            format: FLAT

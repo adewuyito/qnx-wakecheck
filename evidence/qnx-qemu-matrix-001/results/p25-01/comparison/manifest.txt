@@ -1,0 +1,13 @@
+captured_utc=2026-12-09T13:35:12Z
+target=QNX 8.0 x86_64 QEMU TCG
+workers=1
+worker_seconds=45
+warmup_seconds=1
+period_ms=25
+budget_us=1000
+scheduled_releases=1000
+affinity=inherited; no affinity, scheduling policy or priority changes by harness
+load=one integer-loop process per worker; 4096 operations between monotonic clock checks
+command=/data/home/root/wakecheck/qnx-wakecheck --period-ms 25 --budget-us 1000 --samples 1000 --csv RUN.csv
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+complete=1

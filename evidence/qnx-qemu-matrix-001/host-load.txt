@@ -1,0 +1,7 @@
+sampled_during_capture=2026-12-09T13:20:44Z
+14:20  up 1 day, 17:26, 1 user, load averages: 52.69 35.42 21.09
+Host logical CPUs: 8
+sampled_during_capture=2026-12-09T13:24:08Z
+14:24  up 1 day, 17:29, 1 user, load averages: 216.76 80.02 40.61
+sampled_during_retry=2026-12-09T13:35:08Z
+14:35  up 1 day, 17:40, 1 user, load averages: 9.40 22.72 29.52

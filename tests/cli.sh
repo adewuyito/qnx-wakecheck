@@ -16,6 +16,8 @@ run() {
 }
 contains() { grep -F "$1" "$tmp/out" >/dev/null; }
 run 0 "$bin/qnx-wakecheck" --help
+run 0 "$bin/qnx-wakecheck" --version
+contains 'qnx-wakecheck 1.0.0'
 run 2 "$bin/qnx-wakecheck" --period-ms 0
 run 2 "$bin/qnx-wakecheck" --samples 0
 run 2 "$bin/qnx-wakecheck" --budget-us -1
@@ -47,10 +49,31 @@ run 1 env WAKECHECK_FIXTURE=skip "$bin/fixture-wakecheck" --samples 2
 contains 'sample_count=1 skipped_releases=1'
 run 0 env WAKECHECK_FIXTURE=percentile "$bin/fixture-wakecheck" --samples 100
 contains 'p99_lateness_ns=99000 max_lateness_ns=100000'
-for mode in early clock-error sleep-error; do
+for mode in early clock-error sleep-error overflow; do
     run 2 env WAKECHECK_FIXTURE="$mode" "$bin/fixture-wakecheck" --samples 1
 done
 run 2 "$bin/fixture-wakecheck" --samples 1 --csv "$tmp/missing/raw.csv"
+run 2 "$bin/fixture-wakecheck" --samples 1 --json "$tmp/missing/summary.json"
+run 2 "$bin/fixture-wakecheck" --samples 1 --json
+run 2 "$bin/fixture-wakecheck" --samples 1 --csv "$tmp/raw.csv" --json "$tmp/raw.csv"
+ln "$tmp/raw.csv" "$tmp/alias.json"
+cp "$tmp/raw.csv" "$tmp/before.csv"
+run 2 "$bin/fixture-wakecheck" --samples 1 --csv "$tmp/raw.csv" --json "$tmp/alias.json"
+cmp "$tmp/before.csv" "$tmp/raw.csv"
+run 2 "$bin/fixture-wakecheck" --samples 1 --csv "$tmp/out"
+run 2 "$bin/fixture-wakecheck" --samples 1 --policy rr
+grep 'scheduling overrides are unsupported' "$tmp/err" >/dev/null
+run 2 "$bin/fixture-wakecheck" --samples 1 --priority 15
+run 0 "$bin/fixture-wakecheck" --period-ms 1 --samples 1 --budget-us 0
+contains 'over_budget=0 result=PASS'
+run 0 "$bin/fixture-wakecheck" --period-ms 60000 --samples 60 --budget-us 0
+contains 'sample_count=60 skipped_releases=0'
+run 1 env WAKECHECK_FIXTURE=joined-skips "$bin/fixture-wakecheck" --samples 6 \
+    --budget-us 60000000 --csv "$tmp/joined.csv" --json "$tmp/joined.json"
+contains 'sample_count=3 skipped_releases=3 skipped_before_sleep=2'
+contains 'longest_skip_sequence=3 skip_percentage=50.0000 over_budget_percentage=0.0000'
+grep -F '"reasons": ["RELEASES_SKIPPED"]' "$tmp/joined.json" >/dev/null
+grep '^5,1050000000,1050000000,0,0$' "$tmp/joined.csv" >/dev/null
 run 2 "$bin/wakecheck-load" 0
 run 2 "$bin/wakecheck-load" 3601
 run 2 "$bin/wakecheck-load" -1

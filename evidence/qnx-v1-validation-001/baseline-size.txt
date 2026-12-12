@@ -1,0 +1,5 @@
+   14376 .local/engineering-baseline/build/host/qnx-wakecheck
+   23320 build/v1-clean/qnx-wakecheck
+   18712 .local/engineering-baseline/build/qnx/qnx-wakecheck
+   27616 build/qnx/qnx-wakecheck
+   84024 total

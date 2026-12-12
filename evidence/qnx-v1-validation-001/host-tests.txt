@@ -1,0 +1,23 @@
+mkdir -p build/v1-clean
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror src/main.c src/measurement.c src/output.c src/timing.c src/platform.c -pthread -o build/v1-clean/qnx-wakecheck
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror src/load.c src/timing.c src/platform.c -pthread -o build/v1-clean/wakecheck-load
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror tests/test_timing.c src/timing.c -pthread -o build/v1-clean/test-timing
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror tests/test_sleep.c src/timing.c -pthread -o build/v1-clean/test-sleep
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -DWC_TEST_ABSOLUTE -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror tests/test_sleep.c src/timing.c -pthread -o build/v1-clean/test-sleep-absolute
+cc -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -D_QNX_SOURCE -Isrc -O2 -std=c11 -Wall -Wextra -Wpedantic -Werror src/main.c src/measurement.c src/output.c src/timing.c tests/fixture_platform.c -pthread -o build/v1-clean/fixture-wakecheck
+build/v1-clean/test-timing
+PASS timing math, normalization, overflow, equality, nearest-rank p99, skips, input
+build/v1-clean/test-sleep
+PASS simulated sleep interruption retries, fixed deadline, error propagation
+build/v1-clean/test-sleep-absolute
+PASS simulated sleep interruption retries, fixed deadline, error propagation
+sh tests/cli.sh build/v1-clean
+PASS CLI validation, CSV, percentile sorting, exit codes, simulated missed releases and errors
+sh tests/release_gate.sh examples/release-gate/qualify.sh build/v1-clean/fixture-wakecheck
+PASS release gate outcomes 0, 1 and 2, artifact retention and simulation marker
+python3 tests/test_tools.py build/v1-clean
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 3.628s
+
+OK

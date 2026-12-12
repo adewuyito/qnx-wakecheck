@@ -14,7 +14,7 @@ Created during the hackathon period beginning December 8, 2026, from an empty wo
 
 ## Demo script — 2 minutes 40 seconds
 
-Use the captured QNX comparison in the walkthrough. Start with the version and smoke output, then show the reproduction command and preserved results. The complete command includes guest startup and serial export, so use a cut between the command and its output to stay under three minutes. No copyrighted music or borrowed footage; use the project's terminal and original narration. Keep any accounts, private addresses or license details out of frame.
+Use the final matrix's [p10-02 pair](../evidence/qnx-qemu-matrix-001/results/p10-02/). Its loaded p99 is the median of the three complete 10 ms runs. Start with the version and smoke output, then show the saved command and matching idle/load reports. Use a cut between the command and its output to stay under three minutes. Use original terminal footage and narration. Keep account, address and license details out of frame.
 
 | Time | Screen/action | Narration |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Use the captured QNX comparison in the walkthrough. Start with the version and s
 | 0:15–0:35 | QNX terminal: `uname -a`, smoke output; build host's captured qcc/SDP version | “This is QNX 8.0.0 on QEMU 6.2 with TCG, one virtual CPU and 512 MiB RAM. Wakecheck was built with QNX SDP 8.0 and GCC 12.2.” |
 | 0:35–0:55 | CLI `--help`, then the real command | “A 10 millisecond period, one millisecond wake-up budget and 1,000 scheduled releases. The schedule uses absolute monotonic times. The timestamp is taken as soon as the thread wakes.” |
 | 0:55–1:25 | Show the actual comparison command and cut to the saved run | “First idle, then the same settings with one bounded CPU worker. We save raw samples and scheduling metadata, and report after the measured loop.” |
-| 1:25–1:55 | Show real idle.txt and loaded.txt plus their .exit files | “Both runs failed the 1 millisecond budget. Idle recorded 15 skips and load recorded 149. The p99 rose from 12.806 to 24.575 milliseconds. Any skipped release independently fails the check.” |
+| 1:25–1:55 | Show the matching p10-02 `idle.txt`, `loaded.txt` and their exit files | “Both runs failed the 1 millisecond budget. We recorded 146 skipped releases at idle and 326 with one CPU worker, out of 1,000 scheduled each time. The p99 rose from 51.451 to 90.291 milliseconds. This is the median loaded p99 among our three 10 millisecond repeats.” |
 | 1:55–2:15 | Open a few CSV rows and the matching summary | “Each timestamp is compared to its scheduled release. Equality at the budget passes. Any wake over budget or any skipped release returns one; measurement errors return two.” |
 | 2:15–2:30 | Show rerun command and target notes | “This gives a developer a repeatable case to investigate CPU contention, scheduling priority or CPU placement, then rerun the same check. It measures wake-up lateness, not task completion.” |
 | 2:30–2:40 | Terminal with source/license/evidence files | “These observations apply to this run. QEMU verifies functionality. Test production hardware for timing conclusions. The source is MIT licensed, with reproduction steps and AI assistance disclosed.” |

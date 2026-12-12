@@ -1,0 +1,12 @@
+ProductName:		macOS
+ProductVersion:		15.8.1
+BuildVersion:		24H212
+Docker 29.10.1 x86_64 CPUs=8 Memory=4101173248
+Ubuntu image sha256:e0fecb16af3103296e00c03c5cc36449f9cdc1250ee5ec1d0356ef0b02bdc050 linux/amd64
+Source base commit: d661c3629bf205474edde5f711fe76ee0a6ba464
+53557ef77f2c0e9805266e5a8b6a31e77da09520b1729ba1d608741dd4413332  build/qnx/qnx-smoke
+784d0188600f8f3701d2bdefb0c6f04a0eabb47dd695ef7f3a551a7e3a583e96  build/qnx/qnx-wakecheck
+da7045ea0bc7de1406fd3125143c31d7c1e91c5ecaeadcde695ebc7dce16063b  build/qnx/wakecheck-load
+c955265efc5eed5bd69618b3dc8cbe25fb06f4e2c1e0ff528b8a94fb91a6d094  build/qnx-guest-matrix/image/output/ifs.bin
+7bf5a2e2f6026dc9483a797031f73a9922d18d6489e8d0f2a7c5a867c86492eb  build/qnx-guest-matrix/image/output/disk-qemu.vmdk
+c77403fda461d134e3f7cde4de239f63716b26d04493fa74dfdb4567e278c0c2  build/qnx-guest-matrix/image/output/disk-qemu

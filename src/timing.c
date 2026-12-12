@@ -12,12 +12,15 @@ int wc_timespec_ns(const struct timespec *ts, uint64_t *ns)
     return 0;
 }
 
-struct timespec wc_ns_timespec(uint64_t ns)
+int wc_ns_timespec(uint64_t ns, struct timespec *ts)
 {
-    struct timespec ts;
-    ts.tv_sec = (time_t)(ns / WC_NS_PER_SEC);
-    ts.tv_nsec = (long)(ns % WC_NS_PER_SEC);
-    return ts;
+    uint64_t seconds = ns / WC_NS_PER_SEC;
+    time_t converted = (time_t)seconds;
+    if (converted < 0 || (uint64_t)converted != seconds)
+        return -1;
+    ts->tv_sec = converted;
+    ts->tv_nsec = (long)(ns % WC_NS_PER_SEC);
+    return 0;
 }
 
 int wc_add(uint64_t a, uint64_t b, uint64_t *sum)
@@ -35,6 +38,8 @@ uint64_t wc_lateness(uint64_t deadline, uint64_t wake)
 
 uint64_t wc_skipped(uint64_t lateness, uint64_t period, uint64_t remaining)
 {
+    if (lateness < period || remaining == 0)
+        return 0;
     uint64_t crossed = lateness / period;
     return crossed < remaining ? crossed : remaining;
 }

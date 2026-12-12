@@ -1,0 +1,2 @@
+QNX runtime smoke: QNX 8.0.0 2026/10/30-09:10:05EDT x86pc
+deadline=38.657147259 wake=38.659025413

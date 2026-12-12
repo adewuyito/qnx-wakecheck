@@ -1,0 +1,7 @@
+$ docker run --rm --init --platform linux/amd64 --network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --cpus 2 --memory 1g --user HOST_UID:HOST_GID --env WAKECHECK_QNX_MATRIX=1 --tmpfs /tmp:rw,exec,nosuid,nodev,size=134217728 --mount PROJECT_READONLY --mount BUILD_WRITABLE --workdir /workspace qnx-wakecheck-dev:ubuntu22.04 bash /workspace/build/qnx-guest-matrix/recover.sh
+No errors were found on the image.
+23/2397 = 0.96% allocated, 34.78% fragmented, 0.00% compressed clusters
+Image end offset: 1835008
+Serial recovery command: cd /data/home/root; set -- wakecheck-results.*/; cd "$1"; tar -czf /data/home/root/recovery.tar.gz p25-03 matrix.txt checks.exit; printf "\nWAKECHECK_ARCHIVE_BEGIN\n"; base64 /data/home/root/recovery.tar.gz; printf "\nWAKECHECK_ARCHIVE_END\n"
+QNX run directory: /workspace/build/qnx-guest-matrix/run.rNQ2P1
+exit=0

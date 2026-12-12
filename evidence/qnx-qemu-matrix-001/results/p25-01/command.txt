@@ -1,0 +1,1 @@
+WAKECHECK_WORKER_SECONDS=45 sh /data/home/root/wakecheck/compare.sh /data/home/root/wakecheck comparison 'QNX 8.0 x86_64 QEMU TCG' notes.txt 1 25 1000 1000

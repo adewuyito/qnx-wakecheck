@@ -21,8 +21,7 @@ static int fake_clock_gettime(clockid_t clock, struct timespec *ts)
         errno = EIO;
         return -1;
     }
-    *ts = wc_ns_timespec(clock_calls++ == 0 ? 100 : 400);
-    return 0;
+    return wc_ns_timespec(clock_calls++ == 0 ? 100 : 400, ts);
 }
 
 #if defined(__APPLE__)

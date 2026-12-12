@@ -1,0 +1,21 @@
+Apple clang version 16.0.0 (clang-1600.0.26.6)
+100,000 identical synthetic input wakes per case; six alternating trials; process CPU time for summary and CSV
+trial,version,sample_bytes,array_bytes_per_observation,summary_cpu_ns,csv_cpu_ns,p99_ns,over_budget
+1,baseline,40,48,61314000,271033000,989963,50029
+1,updated,16,24,57333000,175251000,989963,50029
+2,updated,16,24,52473000,159429000,989963,50029
+2,baseline,40,48,54441000,153382000,989963,50029
+3,baseline,40,48,52029000,152574000,989963,50029
+3,updated,16,24,51964000,147811000,989963,50029
+4,updated,16,24,52315000,156937000,989963,50029
+4,baseline,40,48,50646000,150139000,989963,50029
+5,baseline,40,48,52272000,156025000,989963,50029
+5,updated,16,24,51790000,154431000,989963,50029
+6,updated,16,24,54386000,159311000,989963,50029
+6,baseline,40,48,52160000,156758000,989963,50029
+Verified common p99_ns=989963 over_budget=50029 csv_sha256=aa40c908069a120f3611caffd669b16a2050b13c7e2c295b660b2248cda1cfd7
+baseline summary_cpu_ms median=52.216 range=50.646–61.314
+baseline csv_cpu_ms median=154.704 range=150.139–271.033
+updated summary_cpu_ms median=52.394 range=51.790–57.333
+updated csv_cpu_ms median=158.124 range=147.811–175.251
+updated report_wall_ms median=558.230 range=541.351–631.303 (baseline has no report)

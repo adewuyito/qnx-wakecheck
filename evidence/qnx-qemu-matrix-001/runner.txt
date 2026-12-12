@@ -1,0 +1,6 @@
+started=2026-12-09T13:20:05Z
+$ WAKECHECK_QNX_MATRIX=1 sh scripts/docker.sh qnx-run
+QNX run directory: /workspace/build/qnx-guest-matrix/run.0X2iH5
+QNX guest did not return a complete evidence archive
+exit=2
+finished=2026-12-09T13:31:06Z

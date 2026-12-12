@@ -1,0 +1,1 @@
+PASS simulated sleep interruption retries, fixed deadline, error propagation

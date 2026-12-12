@@ -29,6 +29,8 @@ set -- docker run --rm --init --platform linux/amd64 \
     --pids-limit 128 --cpus 2 --memory 1g \
     --user "$(id -u):$(id -g)" \
     --env HOME=/home/wakecheck \
+    --env "WAKECHECK_QNX_MATRIX=${WAKECHECK_QNX_MATRIX:-0}" \
+    --env "WAKECHECK_QNX_VALIDATION=${WAKECHECK_QNX_VALIDATION:-0}" \
     --tmpfs /home/wakecheck:rw,mode=1777,size=67108864 \
     --tmpfs /tmp:rw,exec,nosuid,nodev,size=134217728 \
     --mount "type=bind,source=$root,target=/workspace,readonly" \

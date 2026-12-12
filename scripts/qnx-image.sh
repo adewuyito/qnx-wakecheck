@@ -5,8 +5,11 @@ cd /workspace
 for name in qnx-smoke qnx-wakecheck wakecheck-load test-timing test-sleep fixture-wakecheck; do
     test -f "build/qnx/$name"
 done
-mkdir build/qnx-guest
-cd build/qnx-guest
+guest=build/qnx-guest
+if [ "${WAKECHECK_QNX_MATRIX:-0}" = 1 ]; then guest=build/qnx-guest-matrix; fi
+if [ "${WAKECHECK_QNX_VALIDATION:-0}" = 1 ]; then guest=build/qnx-guest-v1; fi
+mkdir "$guest"
+cd "$guest"
 mkqnximage --help=brief > options.txt
 mkdir -p image/local/snippets
 cd image
@@ -17,6 +20,8 @@ cd image
     done
     printf '%s\n' \
         '[uid=0 gid=0 perms=0644] home/root/wakecheck/cli.sh=/workspace/tests/cli.sh' \
+        '[uid=0 gid=0 perms=0644] home/root/wakecheck/release_gate.sh=/workspace/tests/release_gate.sh' \
+        '[uid=0 gid=0 perms=0644] home/root/wakecheck/qualify.sh=/workspace/examples/release-gate/qualify.sh' \
         '[uid=0 gid=0 perms=0644] home/root/wakecheck/compare.sh=/workspace/scripts/compare.sh' \
         '[uid=0 gid=0 perms=0644] home/root/wakecheck/check.sh=/workspace/scripts/qnx-guest-check.sh'
 } > local/snippets/data_files.custom

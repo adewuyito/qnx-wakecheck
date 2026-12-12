@@ -18,6 +18,8 @@ make test
 
 The command returns the measured verdict, so exit 1 is an expected failing check. macOS uses a monotonic deadline with relative `nanosleep`, recomputing remaining time after interruption. Its output says **HOST ONLY**. Linux uses the POSIX absolute sleep path but is also labelled **HOST ONLY**. Neither is QNX runtime evidence.
 
+Add `--json summary.json` for a versioned machine-readable summary, or use both `--csv` and `--json` in the same run. `--version` prints the CLI version. [JSON, offline reports and release qualification](docs/engineering-validation.md).
+
 ## Build for QNX 8.0
 
 Use licensed **QNX SDP 8.0 Linux host tools on x86 Linux**. On this Intel Mac, prefer QNX's [documented Docker workflow](https://qnx.software/en/blog/2026/how-to-use-macos-to-develop-for-qnx): obtain the SDK/Linux host tools through macOS QNX Software Center and execute them inside Ubuntu Docker. This does not make macOS a native SDP host. A separate Ubuntu Desktop VM is a fallback. QNX itself must run in a guest or on supported hardware. [Container setup and scoped launcher](docs/docker-setup.md), [general host prerequisites](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html).
@@ -73,9 +75,11 @@ The verified QNX guest capture used a 10 ms period, a 1 ms wake-up budget, and 1
 - When a wake reaches later releases, `floor(lateness / period)` later releases are skipped, capped at the remaining schedule. A wake exactly at the next release skips that release. For example, waking at 35 ms for a 10 ms release records 25 ms lateness, skips the 20 and 30 ms releases, then targets 40 ms. No catch-up iterations are counted as successful wakes.
 - Releases already due before a sleep can be attempted (including preemption between iterations) are also skipped, with a separate `skipped_before_sleep` count. The next attempted sleep targets a future release. `sample_count + skipped_releases = scheduled_releases` for a completed measurement.
 - **PASS** requires zero skipped releases and **every** measured lateness `<= budget_us * 1000`. Equality passes; one nanosecond over fails. The verdict is not based on p99. A zero budget is allowed.
-- **p99** is nearest rank: sort actual wake lateness values ascending and select one-based rank `ceil(0.99 * sample_count)`. For 100 values it is the 99th; for 1 it is that value. Skipped releases are excluded from the percentile and independently fail the run. If no wakes are measured, p99/max are unavailable and the run fails.
+- **p50, p90, p95 and p99** use nearest rank. Sort observed lateness ascending and select one-based rank `ceil(percent / 100 * sample_count)`. For 100 values p99 is the 99th, for a single value every percentile is that value, and p50 of an even-sized set uses the lower middle value. The mean is truncated to integer nanoseconds. Skips are excluded from latency statistics. With zero observed wakes, latency statistics and over-budget percentage are unavailable.
 - Exit **0**: budget holds. Exit **1**: any over-budget wake or skipped release. Exit **2**: invalid arguments, allocation/clock/sleep/environment errors, or output failures. No valid timing verdict is claimed after an error.
-- Integers only: period 1..60000 ms, budget 0..60000000 us, N 1..1000000, nominal schedule at most one hour. Memory is O(N), roughly 48 MiB at the maximum; use the modest default N=1000 for the demo.
+- Integers only: period 1..60000 ms, budget 0..60000000 us, N 1..1000000, nominal schedule at most one hour. On the validated 64-bit builds the sample array uses 16 bytes per scheduled release. Sorting after the run adds 8 bytes per observed wake, for at most 24,000,000 bytes of owned arrays.
+
+Skip percentage divides by scheduled releases. Over-budget percentage divides by observed wakes. Longest skip sequence counts contiguous missing release indices, including when skips before a sleep immediately follow skips after a wake.
 
 Samples are collected in memory and printed/written only after measurement. Storage is allocated and sample pages touched before the epoch. CSV preserves release index, absolute deadline, wake timestamp, lateness in ns and releases skipped after that wake. Gaps in release indices, plus the summary, also reveal releases skipped before sleep. CSV output is written after measurement and overwrites the specified file; the comparison harness uses a new evidence directory to preserve prior results.
 
@@ -110,8 +114,9 @@ Report the actual idle and loaded verdicts even if both pass, both fail or loade
 
 ## Tests and delivery
 
-`make test` checks normalization, checked arithmetic, integer parsing, budget equality, nearest-rank percentile boundaries, skipped-release boundaries/capping, interrupted sleep retry and error propagation, CLI exit codes, percentile sorting, CSV, pre-sleep misses, zero actual wakes and simulated measurement failures. Test fixtures are only linked into `fixture-wakecheck`, never the released CLI. Timing values are deliberately synthetic in those tests.
+`make test` runs the C and shell suites, including the release gate. `make test-tools` adds Python standard-library tests for JSON and offline reporting. Test fixtures are only linked into `fixture-wakecheck`, never the released CLI. Timing values are deliberately synthetic in those tests.
 
+- [v1.0 engineering validation and exact reproduction commands](docs/engineering-validation.md)
 - [Environment and verification record](docs/environment.md)
 - [Evidence provenance and local-path redactions](evidence/README.md)
 - [Preferred Docker build/target setup](docs/docker-setup.md)

@@ -1,0 +1,13 @@
+QNX Wakecheck 1.0.0
+backend=QNX: CLOCK_MONOTONIC clock_nanosleep TIMER_ABSTIME
+build_compiler=12.2.0
+os=QNX release=8.0.0 version=2026/10/30-09:10:05EDT machine=x86pc
+cpus_online=1 scheduling_policy=2 scheduling_priority=10
+scheduling_policy_name=SCHED_RR build_target=qnx clock=CLOCK_MONOTONIC
+clock_resolution_ns=1000000
+period_ms=10 budget_us=1000 scheduled_releases=200
+sample_count=153 skipped_releases=47 skipped_before_sleep=0
+p99_lateness_ns=124095602 max_lateness_ns=179473875
+min_lateness_ns=1462531 p50_lateness_ns=5529967 p90_lateness_ns=11051403 p95_lateness_ns=14475536 mean_lateness_ns=7983968
+longest_skip_sequence=16 skip_percentage=23.5000 over_budget_percentage=100.0000
+over_budget=153 result=FAIL

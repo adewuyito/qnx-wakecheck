@@ -8,18 +8,22 @@ int main(void)
     struct timespec ts = {2, 999999999};
     uint64_t value;
     assert(wc_timespec_ns(&ts, &value) == 0 && value == UINT64_C(2999999999));
-    ts = wc_ns_timespec(UINT64_C(3000000001));
+    assert(wc_ns_timespec(UINT64_C(3000000001), &ts) == 0);
     assert(ts.tv_sec == 3 && ts.tv_nsec == 1);
-    ts = wc_ns_timespec(UINT64_C(1000000000));
+    assert(wc_ns_timespec(UINT64_C(1000000000), &ts) == 0);
     assert(ts.tv_sec == 1 && ts.tv_nsec == 0);
+    if (sizeof(time_t) == 4)
+        assert(wc_ns_timespec(UINT64_C(2147483648000000000), &ts) == -1);
     ts.tv_nsec = -1;
     assert(wc_timespec_ns(&ts, &value) == -1);
     ts.tv_nsec = 1000000000;
     assert(wc_timespec_ns(&ts, &value) == -1);
     ts.tv_nsec = 0; ts.tv_sec = -1;
     assert(wc_timespec_ns(&ts, &value) == -1);
-    ts.tv_sec = (time_t)(UINT64_MAX / WC_NS_PER_SEC + 1);
-    assert(wc_timespec_ns(&ts, &value) == -1);
+    if (sizeof(time_t) > 4) {
+        ts.tv_sec = (time_t)(UINT64_MAX / WC_NS_PER_SEC + 1);
+        assert(wc_timespec_ns(&ts, &value) == -1);
+    }
     assert(wc_add(UINT64_MAX, 1, &value) == -1);
     assert(wc_add(UINT64_MAX - 1, 1, &value) == 0 && value == UINT64_MAX);
     assert(wc_lateness(100, 99) == 0);

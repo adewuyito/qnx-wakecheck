@@ -24,15 +24,18 @@ int wc_sleep_until(uint64_t deadline)
             return error;
         if (now >= deadline)
             return 0;
-        relative = wc_ns_timespec(deadline - now);
+        if (wc_ns_timespec(deadline - now, &relative) != 0)
+            return EOVERFLOW;
         if (nanosleep(&relative, NULL) == 0)
             return 0;
         if (errno != EINTR)
             return errno;
     }
 #else
-    struct timespec absolute = wc_ns_timespec(deadline);
+    struct timespec absolute;
     int error;
+    if (wc_ns_timespec(deadline, &absolute) != 0)
+        return EOVERFLOW;
     do {
         error = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &absolute, NULL);
     } while (error == EINTR);
@@ -48,5 +51,18 @@ const char *wc_backend(void)
     return "macOS HOST ONLY: monotonic deadline with relative nanosleep fallback";
 #else
     return "non-QNX HOST ONLY: CLOCK_MONOTONIC clock_nanosleep TIMER_ABSTIME";
+#endif
+}
+
+const char *wc_target(void)
+{
+#if defined(__QNXNTO__)
+    return "qnx";
+#elif defined(__APPLE__)
+    return "macos-host";
+#elif defined(__linux__)
+    return "linux-host";
+#else
+    return "posix-host";
 #endif
 }

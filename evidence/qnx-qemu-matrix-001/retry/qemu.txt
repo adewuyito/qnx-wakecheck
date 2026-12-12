@@ -1,0 +1,2 @@
++ exec qemu-system-x86_64 -accel tcg -machine pc -cpu max -smp 1 -m 512 -kernel /workspace/build/qnx-guest-matrix/image/output/ifs.bin -drive file=/workspace/build/qnx-guest-matrix/image/output/disk-qemu.vmdk,format=vmdk,if=ide -snapshot -display none -monitor none -nic none -serial tcp:127.0.0.1:4555,server=on,wait=off,logfile=/workspace/build/qnx-guest-matrix/run.admcgF/serial.txt
+qemu-system-x86_64: terminating on signal 15 from pid 7 (bash)

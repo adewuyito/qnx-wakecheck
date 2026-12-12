@@ -1,0 +1,6 @@
+p10-01: complete (harness exit 0)
+p10-02: complete (harness exit 0)
+p10-03: complete (harness exit 0)
+p25-01: incomplete (see p25-01/compare.txt)
+p25-02: complete (harness exit 0)
+p25-03: complete (harness exit 0)
