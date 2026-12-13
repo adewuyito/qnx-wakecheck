@@ -1,38 +1,28 @@
-# Submission draft — owner review required
+# Wakecheck demo guide
 
-Category: **Developer Tooling & Host Tools**.
+**QNX Global Hackathon · Developer Tooling & Host Tools · Timothy Adewuyi**
 
-The QNX cross-build, guest tests and idle/load capture are complete. The demo recording and owner review remain pending.
+The 2 minute 17 second demo follows a factory monitor that needs to poll a sensor every 10 ms. Wakecheck models that schedule with a periodic thread. The factory, vehicle and robot illustrations explain potential applications.
 
-## Short description
+| Time | What to inspect |
+| --- | --- |
+| 0:00 | Compare scheduled releases with observed wake-ups. A late wake can cross several deadlines. |
+| 0:33 | The probe sleeps until an absolute monotonic deadline and immediately reads the clock. [Measurement code](../src/measurement.c) |
+| 0:45 | The terminal animation replays a [QNX 8 serial session](../evidence/demo-session.txt) with the wait shortened. Of 1,000 scheduled releases, 928 woke and 72 were skipped. Exit 1 signals a timing failure. |
+| 1:11 | Release 85 woke 38,704,840 ns late. Its CSV row records three skipped releases. |
+| 1:17 | A separate [idle and load experiment](../evidence/qnx-qemu-matrix-001/README.md) compares [idle](../evidence/qnx-qemu-matrix-001/results/p10-02/comparison/idle.csv) and [loaded](../evidence/qnx-qemu-matrix-001/results/p10-02/comparison/loaded.csv) data. Both failed. The 321.661 ms gap is elapsed time between two wakes, distinct from the maximum lateness of 321.355 ms. |
+| 1:42 | The [three recipes](../examples/workloads/README.md) use different periods and budgets. [Guest checks](../evidence/qnx-workload-recipes-001/README.md) record all three runs. |
+| 1:59 | The [release gate](../examples/release-gate/README.md) simulates deployment locally. Exit 0 allows it, 1 blocks it and 2 indicates an error. |
 
-QNX Wakecheck gives developers a repeatable pass/fail check for periodic wake-up lateness. A small C probe uses absolute monotonic release times, measures immediately after waking, and reports p99, maximum lateness, over-budget wakes and skipped releases. A bounded CPU-load harness preserves matching idle/load runs and raw per-wake data. Its exit code makes a wake-up budget usable in a test script.
+## Verify the comparison without a QNX installation
 
-The QNX connection is the SDP 8.0 `qcc` build target, a QNX-only runtime smoke sample, and a target-side probe using `clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME)`. The [QNX 8.0.0 run record](../evidence/qnx-qemu-001/README.md) includes the build commands, guest smoke result and measured data. QEMU establishes that the tool runs on QNX. Hardware latency and worst-case behavior require hardware tests.
+From the repository root, use Python 3 to recompute the twelve historical summaries from their CSV files.
 
-Created during the hackathon period beginning December 8, 2026, from an empty workspace. MIT license. AI assisted implementation and documentation are disclosed in `THIRD_PARTY.md`. No third-party runtime libraries are bundled.
+```sh
+matrix=evidence/qnx-qemu-matrix-001
+python3 "$matrix/verify_csv.py" > build-summary.csv && diff -u "$matrix/summary.csv" build-summary.csv
+```
 
-## Demo script — 2 minutes 40 seconds
+An empty diff confirms the saved summaries. The [target setup](../docs/docker-setup.md) and [engineering validation](engineering-validation.md) describe how to collect new measurements. Timing depends on the guest and host workload. Production conclusions require target hardware.
 
-Use the final matrix's [p10-02 pair](../evidence/qnx-qemu-matrix-001/results/p10-02/). Its loaded p99 is the median of the three complete 10 ms runs. Start with the version and smoke output, then show the saved command and matching idle/load reports. Use a cut between the command and its output to stay under three minutes. Use original terminal footage and narration. Keep account, address and license details out of frame.
-
-| Time | Screen/action | Narration |
-| --- | --- | --- |
-| 0:00–0:15 | Terminal with project name and example command | “Your app passes its functional tests. Does it still wake up on time when the system gets busy? Wakecheck tests a periodic thread's wake-up budget.” |
-| 0:15–0:35 | QNX terminal: `uname -a`, smoke output; build host's captured qcc/SDP version | “This is QNX 8.0.0 on QEMU 6.2 with TCG, one virtual CPU and 512 MiB RAM. Wakecheck was built with QNX SDP 8.0 and GCC 12.2.” |
-| 0:35–0:55 | CLI `--help`, then the real command | “A 10 millisecond period, one millisecond wake-up budget and 1,000 scheduled releases. The schedule uses absolute monotonic times. The timestamp is taken as soon as the thread wakes.” |
-| 0:55–1:25 | Show the actual comparison command and cut to the saved run | “First idle, then the same settings with one bounded CPU worker. We save raw samples and scheduling metadata, and report after the measured loop.” |
-| 1:25–1:55 | Show the matching p10-02 `idle.txt`, `loaded.txt` and their exit files | “Both runs failed the 1 millisecond budget. We recorded 146 skipped releases at idle and 326 with one CPU worker, out of 1,000 scheduled each time. The p99 rose from 51.451 to 90.291 milliseconds. This is the median loaded p99 among our three 10 millisecond repeats.” |
-| 1:55–2:15 | Open a few CSV rows and the matching summary | “Each timestamp is compared to its scheduled release. Equality at the budget passes. Any wake over budget or any skipped release returns one; measurement errors return two.” |
-| 2:15–2:30 | Show rerun command and target notes | “This gives a developer a repeatable case to investigate CPU contention, scheduling priority or CPU placement, then rerun the same check. It measures wake-up lateness, not task completion.” |
-| 2:30–2:40 | Terminal with source/license/evidence files | “These observations apply to this run. QEMU verifies functionality. Test production hardware for timing conclusions. The source is MIT licensed, with reproduction steps and AI assistance disclosed.” |
-
-If both runs fail, say so and point to the baseline problem. If the difference is small or load improves a statistic, say so; do not imply a universal contention penalty. Use the actual budget throughout. If the live harness errors, retain its output and repair/re-record honestly.
-
-## Publication review checklist
-
-- Confirm target footage is QNX 8.0, and cross-build/test/capture evidence is complete.
-- Confirm source license is detectable and reproduction uses actual target/toolchain settings.
-- Replace evidence placeholders with real reviewed paths and describe observed behavior accurately.
-- Review original footage/narration and materials/AI disclosure.
-- The owner authorized the [private development repository](https://github.com/adewuyito/qnx-wakecheck). Public visibility, public YouTube upload, and Devpost entry/terms still require owner approval.
+[Source and media credits](../THIRD_PARTY.md)

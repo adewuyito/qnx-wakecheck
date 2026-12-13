@@ -1,0 +1,3 @@
+factory: 937 observed + 63 skipped, 834 over budget; gate and probe exit 1 (FAIL).
+vehicle-telemetry: 919 observed + 81 skipped, 317 over budget; gate and probe exit 1 (FAIL).
+robotics: 939 observed + 61 skipped, 927 over budget; gate and probe exit 1 (FAIL).

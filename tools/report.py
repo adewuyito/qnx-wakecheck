@@ -6,11 +6,14 @@ import argparse
 import csv
 from dataclasses import dataclass
 from html import escape
+from itertools import islice
 import json
 from math import log1p
 from pathlib import Path
 import re
+from statistics import median_low
 import tempfile
+from typing import NamedTuple
 
 HEADER = ["release_index", "deadline_ns", "wake_ns", "lateness_ns", "skipped_after"]
 NS_PER_MS = 1_000_000
@@ -36,15 +39,31 @@ class Configuration:
     releases: int
 
 
+class Wake(NamedTuple):
+    release: int
+    lateness_ns: int
+    wake_ns: int
+
+
+class WakeInterval(NamedTuple):
+    first: Wake
+    last: Wake
+
+    @property
+    def duration_ns(self):
+        return self.last.wake_ns - self.first.wake_ns
+
+
 @dataclass
 class Capture:
     path: Path
     summary: Path | None
     configuration: Configuration
     platform: dict
-    wakes: list
+    wakes: list[Wake]
     gaps: list
     statistics: dict
+    longest_interval: WakeInterval | None
 
     @property
     def reasons(self):
@@ -152,18 +171,15 @@ def read_csv(path, config):
                     raise ValueError("lateness disagrees with wake minus deadline")
                 if after != min(late // period, config.releases - index):
                     raise ValueError("skipped_after disagrees with lateness")
-                if wakes:
-                    last = wakes[-1][0]
-                else:
-                    last = 0
+                last = wakes[-1].release if wakes else 0
                 if index > last + 1:
                     gaps.append((last + 1, index - 1))
-                wakes.append((index, late))
+                wakes.append(Wake(index, late, wake))
                 epoch, previous = start, index + after
                 after_total += after
             except ValueError as error:
                 raise ValueError(f"{path.name}:{reader.line_num}: {error}") from error
-    last = wakes[-1][0] if wakes else 0
+    last = wakes[-1].release if wakes else 0
     if last < config.releases:
         gaps.append((last + 1, config.releases))
     return wakes, gaps, after_total
@@ -173,7 +189,7 @@ def describe(path, summary, args, manifest):
     companion, platform, expected, verdict = metadata(summary)
     config = config_for(args, companion, manifest)
     wakes, gaps, after = read_csv(path, config)
-    latency = sorted(late for _, late in wakes)
+    latency = sorted(wake.lateness_ns for wake in wakes)
     n = len(latency)
     skipped = sum(last - first + 1 for first, last in gaps)
     if n + skipped != config.releases:
@@ -200,7 +216,9 @@ def describe(path, summary, args, manifest):
                 valid = type(reported) is type(value) and reported == value
             if not valid:
                 raise ValueError(f"{path.name}: companion {key} disagrees with CSV")
-    capture = Capture(path, summary, config, platform, wakes, gaps, stats)
+    intervals = (WakeInterval(first, last) for first, last in zip(wakes, islice(wakes, 1, None)))
+    longest_interval = max(intervals, key=lambda interval: interval.duration_ns, default=None)
+    capture = Capture(path, summary, config, platform, wakes, gaps, stats, longest_interval)
     if verdict:
         status = "FAIL" if capture.reasons else "PASS"
         if (verdict.get("status") != status
@@ -246,14 +264,99 @@ def comparison_table(captures):
     return f"<div class='scroll'><table><thead><tr><th>Metric</th>{columns}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
 
 
+def interval_timeline(capture, window_ns):
+    interval = capture.longest_interval
+    period = capture.configuration.period_us * 1000
+    epoch = interval.first.wake_ns - interval.first.lateness_ns - interval.first.release * period
+    first_ns = interval.first.wake_ns - epoch
+    last_ns = interval.last.wake_ns - epoch
+    left = max(0, (first_ns + last_ns - window_ns) // 2)
+    right = left + window_ns
+    first = max(1, (left + period - 1) // period)
+    last = min(capture.configuration.releases, right // period)
+    stride = max(1, (last - first + 200) // 200)
+
+    def x(time_ns):
+        return 112 + 618 * (time_ns - left) / window_ns
+
+    def ticks(releases, y):
+        return "".join(f"M{x(release * period):.2f} {y}v10" for release in releases)
+
+    skipped = set()
+    for start, end in capture.gaps:
+        start, end = max(start, first), min(end, last)
+        if start <= end:
+            skipped.update(range((start - first) // stride, (end - first) // stride + 1))
+    scheduled_marks = ticks(range(first, last + 1, stride), 21)
+    skipped_marks = ticks((first + bucket * stride for bucket in sorted(skipped)), 73)
+    wake_marks = {round(x(wake.wake_ns - epoch), 1) for wake in capture.wakes
+                  if left <= wake.wake_ns - epoch <= right}
+    dots = "".join(f"<circle class='wake' cx='{mark:.1f}' cy='52' r='2.5'/>"
+                   for mark in sorted(wake_marks))
+    start_x, end_x = x(first_ns), x(last_ns)
+    sampling = f" One scheduled tick and skip marker at most per {stride} releases." if stride > 1 else ""
+    return f"""<figure class="interval-plot"><svg role="img"
+    aria-label="Scheduled releases, observed wakes and skips around the longest interval" viewBox="0 0 760 128">
+    <rect class="interval-band" x="{start_x:.2f}" y="10" width="{end_x - start_x:.2f}" height="77"/>
+    <path class="axis" d="M112 26H730M112 52H730M112 78H730M112 95H730"/>
+    <text x="8" y="30">Scheduled</text><text x="8" y="56">Observed wakes</text><text x="8" y="82">Skipped</text>
+    <path class="scheduled-mark" d="{scheduled_marks}"/><path class="skip" d="{skipped_marks}"/>
+    <path class="interval-line" d="M{start_x:.2f} 52H{end_x:.2f}"/>{dots}
+    <circle class="interval-end" cx="{start_x:.2f}" cy="52" r="4"/>
+    <circle class="interval-end" cx="{end_x:.2f}" cy="52" r="4"/>
+    <text x="112" y="111">{left / NS_PER_MS:,.3f}</text>
+    <text x="730" y="111" text-anchor="end">{right / NS_PER_MS:,.3f}</text>
+    <text x="421" y="125" text-anchor="middle">Time from schedule epoch (ms)</text></svg>
+    {f'<figcaption>{sampling.strip()}</figcaption>' if sampling else ''}</figure>"""
+
+
+def replay(captures, target, factory, threshold_ms):
+    config = captures[0][1].configuration
+    window_ns = max((capture.longest_interval.duration_ns for _, capture in captures
+                     if capture.longest_interval), default=0) + 8 * config.period_us * 1000
+    views = []
+    for label, capture in captures:
+        interval = capture.longest_interval
+        verdict = "FAIL" if capture.reasons else "PASS"
+        coverage = f"{len(capture.wakes):,} / {config.releases:,} observed wakes"
+        os_release = " ".join(str(capture.platform[key]) for key in ("os", "version")
+                              if capture.platform.get(key))
+        source = " · ".join(escape(value) for value in (capture.path.name, os_release, target) if value)
+        if interval:
+            detail = (f"<strong title='{interval.duration_ns:,} ns'>{display(interval.duration_ns, 'ms')}</strong> longest interval · "
+                      f"releases {interval.first.release:,} → {interval.last.release:,}")
+            plot = interval_timeline(capture, window_ns)
+        else:
+            detail = "Longest interval unavailable. At least two observed wakes are required."
+            plot = ""
+        interval_stats = ""
+        if interval and threshold_ms is not None:
+            durations = [last.wake_ns - first.wake_ns
+                         for first, last in zip(capture.wakes, islice(capture.wakes, 1, None))]
+            over = sum(duration > threshold_ms * NS_PER_MS for duration in durations)
+            interval_stats = (f"<p class='subtle'>Median interval {display(median_low(durations), 'ms')} · "
+                              f"{over:,} of {len(durations):,} intervals above {threshold_ms:,} ms</p>")
+        views.append(f"""<div class="replay-case"><h3>{label} <span class="{verdict.lower()}">{verdict}</span></h3>
+        <p class="subtle">{source}</p><p>{detail} · {coverage}</p>{interval_stats}{plot}</div>""")
+    title = "Factory sensor polling replay" if factory else "Intervals between observed wakes"
+    description = ("Factory polling is illustrative. Each scheduled release represents a polling opportunity. " if factory else "")
+    description += ("The tracks replay the periodic Wakecheck probe. The shaded interval and its endpoints "
+                    "show the longest elapsed time between consecutive observed wakes.")
+    if threshold_ms is not None:
+        description += " The interval threshold is for analysis. Verdicts use the wake-up budget and skipped releases."
+    return f"""<section><h2>{title}</h2>
+    <p>{config.period_us / 1000:g} ms period · {config.budget_us / 1000:g} ms budget · {config.releases:,} scheduled releases</p>
+    <p class="subtle">{description}</p>{''.join(views)}</section>"""
+
+
 def timeline(capture, ceiling):
     releases = capture.configuration.releases
     stride = (releases + 799) // 800
     budget = capture.configuration.budget_us * 1000
     peaks = {}
-    for index, late in capture.wakes:
-        bucket = (index - 1) // stride
-        peaks[bucket] = max(late, peaks.get(bucket, 0))
+    for wake in capture.wakes:
+        bucket = (wake.release - 1) // stride
+        peaks[bucket] = max(wake.lateness_ns, peaks.get(bucket, 0))
     def x(release):
         return 58 + 606 * (release - 1) / max(1, releases - 1)
     top = log1p(ceiling / NS_PER_MS)
@@ -311,12 +414,17 @@ svg text { fill: #46586b; font: 12px system-ui, sans-serif; }
 .axis { stroke: #aab6c2; fill: none; } .wake { fill: #285e8e; }
 .late { fill: #b72636; } .skip { stroke: #ae6300; stroke-width: 2; }
 .budget { stroke: #25384c; stroke-dasharray: 5 4; }
+.replay-case + .replay-case { border-top: 1px solid #e4e9ef; margin-top: 14px; padding-top: 4px; }
+.replay-case h3 { margin-top: 12px; } .replay-case p { margin: 2px 0 6px; }
+.interval-plot { max-width: 900px; } .scheduled-mark { stroke: #697d91; }
+.interval-band { fill: #e5eef9; } .interval-line { stroke: #285e8e; stroke-width: 2; }
+.interval-end { fill: #285e8e; stroke: white; stroke-width: 1.2; }
 @media print { :root { background: #fff; } main { padding: 0; } section, figure { break-inside: avoid; }
                .grid { display: block; } article { margin: 12px 0; } }
 """
 
 
-def render(captures, manifest_name, target, historical):
+def render(captures, manifest_name, target, historical, factory, threshold_ms):
     config = captures[0][1].configuration
     ceiling = max(config.budget_us * 1000, 1, *(
         capture.statistics["max_lateness_ns"] or 0 for _, capture in captures
@@ -325,8 +433,8 @@ def render(captures, manifest_name, target, historical):
     top = log1p(ceiling / NS_PER_MS)
     for _, capture in captures:
         bins = [0] * 20
-        for _, late in capture.wakes:
-            bins[min(19, int(20 * log1p(late / NS_PER_MS) / top))] += 1
+        for wake in capture.wakes:
+            bins[min(19, int(20 * log1p(wake.lateness_ns / NS_PER_MS) / top))] += 1
         histograms.append(bins)
     ymax = max(1, *(max(bins) for bins in histograms))
     heading = "Both runs fail the configured timing check." if len(captures) == 2 and all(
@@ -356,8 +464,7 @@ def render(captures, manifest_name, target, historical):
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wakecheck measurement report</title><style>{STYLE}</style>
 <body><main><h1>Wakecheck measurement report</h1><p class="subtle">{heading}</p>{banner}
-<section><h2>Measurement settings and summary</h2>
-<p>{config.period_us / 1000:g} ms period · {config.budget_us / 1000:g} ms budget · {config.releases:,} scheduled releases</p>
+{replay(captures, target, factory, threshold_ms)}<section><h2>Measurement summary</h2>
 {comparison_table(captures)}</section><div class="grid">{''.join(cards)}</div></main></body></html>
 """
 
@@ -376,8 +483,13 @@ def main():
     parser.add_argument("--budget-us", type=int)
     parser.add_argument("--samples", type=int)
     parser.add_argument("--historical", action="store_true")
+    parser.add_argument("--factory-replay", action="store_true", help="frame the probe replay as an illustrative polling example")
+    parser.add_argument("--gap-threshold-ms", type=int, metavar="MS",
+                        help="show the median and count of observed-wake intervals strictly above MS")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.gap_threshold_ms is not None and args.gap_threshold_ms < 0:
+        parser.error("--gap-threshold-ms must be non-negative")
     if args.input:
         if args.candidate or args.baseline_summary or args.candidate_summary:
             parser.error("comparison inputs require --baseline and --candidate")
@@ -402,7 +514,7 @@ def main():
         if len(captures) == 2 and captures[0][1].configuration != captures[1][1].configuration:
             raise ValueError("comparison requires matching period, budget and scheduled releases")
         content = render(captures, args.manifest.name if args.manifest else None,
-                         lines(manifest).get("target"), args.historical)
+                         lines(manifest).get("target"), args.historical, args.factory_replay, args.gap_threshold_ms)
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.output.parent,
                                          prefix=".wakecheck-", delete=False) as file:
             temporary = Path(file.name)

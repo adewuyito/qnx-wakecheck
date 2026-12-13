@@ -1,0 +1,25 @@
+QNX 8.0.0 guest under QEMU TCG, December 13, 2026
+Serial excerpts. Boot chatter and duplicate echoes omitted, line endings normalized.
+Only selected CSV rows were captured. This session is separate from p10-02.
+
+# ./qnx-wakecheck --period-ms 10 --budget-us 1000 --samples 1000 --csv wakes.csv
+QNX Wakecheck 1.0.0
+backend=QNX: CLOCK_MONOTONIC clock_nanosleep TIMER_ABSTIME
+build_compiler=12.2.0
+os=QNX release=8.0.0 version=2026/10/30-09:10:05EDT machine=x86pc
+cpus_online=1 scheduling_policy=2 scheduling_priority=10
+scheduling_policy_name=SCHED_RR build_target=qnx clock=CLOCK_MONOTONIC
+clock_resolution_ns=1000000
+period_ms=10 budget_us=1000 scheduled_releases=1000
+sample_count=928 skipped_releases=72 skipped_before_sleep=0
+p99_lateness_ns=38704840 max_lateness_ns=104186490
+min_lateness_ns=836522 p50_lateness_ns=2066553 p90_lateness_ns=3700352 p95_lateness_ns=4781975 mean_lateness_ns=3164619
+longest_skip_sequence=10 skip_percentage=7.2000 over_budget_percentage=99.7845
+over_budget=926 result=FAIL
+# echo $?
+1
+# grep -v ',0$' wakes.csv | head -4
+release_index,deadline_ns,wake_ns,lateness_ns,skipped_after
+85,44321545343,44360250183,38704840,3
+189,45361545343,45448361806,86816463,8
+299,46461545343,46517866357,56321014,5

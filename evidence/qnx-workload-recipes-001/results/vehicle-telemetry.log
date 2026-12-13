@@ -1,0 +1,17 @@
+Wakecheck Release Qualification
+Period 20 ms | Budget 2000 us | Scheduled releases 1000
+QNX Wakecheck 1.0.0
+backend=QNX: CLOCK_MONOTONIC clock_nanosleep TIMER_ABSTIME
+build_compiler=12.2.0
+os=QNX release=8.0.0 version=2026/10/30-09:10:05EDT machine=x86pc
+cpus_online=1 scheduling_policy=2 scheduling_priority=10
+scheduling_policy_name=SCHED_RR build_target=qnx clock=CLOCK_MONOTONIC
+clock_resolution_ns=1000000
+period_ms=20 budget_us=2000 scheduled_releases=1000
+sample_count=919 skipped_releases=81 skipped_before_sleep=2
+p99_lateness_ns=59406734 max_lateness_ns=266761370
+min_lateness_ns=487710 p50_lateness_ns=1554164 p90_lateness_ns=4884469 p95_lateness_ns=8488341 mean_lateness_ns=4120297
+longest_skip_sequence=13 skip_percentage=8.1000 over_budget_percentage=34.4940
+over_budget=317 result=FAIL
+Timing check FAIL. RELEASE BLOCKED.
+Artifacts: vehicle-telemetry

@@ -1,18 +1,32 @@
 # QNX Wakecheck
 
-“Your app passes its functional tests. Does it still wake up on time when the system gets busy?”
+Can a sensor poll scheduled every 10 ms start within 1 ms of its deadline? Wakecheck runs a periodic C probe and gives a build pipeline a pass or fail answer. It measures when its own thread wakes up. Task execution time and completion deadlines are outside the measurement.
 
-A small C command-line tool for checking periodic **wake-up lateness**, with a bounded CPU-load reproduction harness. Intended QNX Global Hackathon category: **Developer Tooling & Host Tools**. It measures the wake timestamp against its scheduled release; it does not measure task completion or execution time.
+Built with **QNX SDP 8.0** and tested on **QNX 8.0.0** under QEMU TCG. The CLI uses C11 and platform APIs. Python is optional for offline reporting.
 
-**Status: cross-built with QNX SDP 8.0. The smoke program and deterministic tests passed on a QNX 8.0.0 guest under QEMU TCG.** The preferred setup is now the [official macOS/Linux Docker route](docs/docker-setup.md); the [standalone VM proposal](docs/vm-setup.md) is an unapproved fallback. See [environment evidence](docs/environment.md). The owner-authorized [private development repository](https://github.com/adewuyito/qnx-wakecheck) is for review and backup. Public release, YouTube upload and submission remain pending owner approval.
+[Demo evidence](docs/submission.md) · [QNX validation](evidence/qnx-v1-validation-001/README.md) · [Release gate](examples/release-gate/README.md) · [Workload examples](examples/workloads/README.md) · [MIT license](LICENSE)
+
+## What the demo shows
+
+The [terminal replay](evidence/demo-session.txt) shows **72 skipped releases out of 1,000**. Of the 928 observed wakes, 926 were over budget. Wakecheck returned **1**, so a pipeline using the example gate would block the release.
+
+A separate [matched comparison](evidence/qnx-qemu-matrix-001/results/p10-02/comparison/) used the same 10 ms period, 1 ms budget and 1,000 scheduled releases per run.
+
+| QNX guest condition | Observed wakes | Skipped releases | p99 wake-up lateness | Longest gap between wakes | Verdict |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Idle | 854 | 146 | 51.451 ms | 277.719 ms | FAIL |
+| One CPU worker | 674 | 326 | 90.291 ms | 321.661 ms | FAIL |
+
+The loaded p99 for this pair was the median of three 10 ms trials. [Review all 12 runs](evidence/qnx-qemu-matrix-001/README.md) or [regenerate the offline chart](examples/workloads/README.md). These figures describe the emulated guest. Measure on the deployment hardware before drawing timing conclusions.
 
 ## Build and try locally
 
-Requires a C11 compiler, Make and POSIX shell; no downloaded libraries. Separate host and QNX build directories prevent accidentally running a stale host binary as target evidence.
+Use a C11 compiler, Make and a POSIX shell. The host and target builds use separate directories.
 
 ```sh
 make
 make test
+make test-tools  # optional, requires Python 3
 ./build/host/qnx-wakecheck --period-ms 10 --budget-us 1000 --samples 1000 --csv /tmp/wakes.csv
 ```
 
@@ -22,7 +36,7 @@ Add `--json summary.json` for a versioned machine-readable summary, or use both 
 
 ## Build for QNX 8.0
 
-Use licensed **QNX SDP 8.0 Linux host tools on x86 Linux**. On this Intel Mac, prefer QNX's [documented Docker workflow](https://qnx.software/en/blog/2026/how-to-use-macos-to-develop-for-qnx): obtain the SDK/Linux host tools through macOS QNX Software Center and execute them inside Ubuntu Docker. This does not make macOS a native SDP host. A separate Ubuntu Desktop VM is a fallback. QNX itself must run in a guest or on supported hardware. [Container setup and scoped launcher](docs/docker-setup.md), [general host prerequisites](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html).
+Use licensed **QNX SDP 8.0 Linux host tools on x86 Linux**. The tested Intel Mac setup uses the [QNX Docker workflow](https://qnx.software/en/blog/2026/how-to-use-macos-to-develop-for-qnx). Obtain the SDK/Linux host tools through macOS QNX Software Center and execute them inside Ubuntu Docker. QNX itself must run in a guest or on supported hardware. [Container setup and scoped launcher](docs/docker-setup.md), [general host prerequisites](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html).
 
 ```sh
 sh scripts/docker.sh build-image
@@ -37,35 +51,26 @@ For a direct build on a licensed Linux host, run from this repository in Bash:
 
 ```sh
 source "$HOME/qnx800/qnxsdp-env.sh"  # adjust to the actual SDP installation
-mkdir -p evidence/qnx-build
-uname -a > evidence/qnx-build/host.txt
-qcc -V > evidence/qnx-build/variants.txt 2>&1
-qcc -Vgcc_ntox86_64 --version > evidence/qnx-build/compiler.txt 2>&1
-make qnx > evidence/qnx-build/build.txt 2>&1
-build_status=$?
-printf '%s\n' "$build_status" > evidence/qnx-build/build.exit
-test "$build_status" -eq 0
-file build/qnx/* > evidence/qnx-build/file.txt
-make qnx-test-build > evidence/qnx-build/test-build.txt 2>&1
+qcc -V
+make qnx
+make qnx-test-build
+file build/qnx/*
 ```
 
 `make qnx` uses `qcc -Vgcc_ntox86_64`, libc and the QNX pthread APIs. `make qnx QNX_VARIANT=gcc_ntoaarch64le` selects an AArch64 target when appropriate. Confirm the installed variant with `qcc -V`. Record the SDP package versions from QNX Software Center alongside the compiler version so a later run can identify which SDK update was used.
 
 Run `make clean` before changing compiler, flags or QNX architecture; Make does not track changes to command-line build settings. Preserve evidence before cleaning if it includes binaries you need.
 
-When using a separate target instead of the Docker guest, transfer `build/qnx/qnx-smoke` to the actual QNX 8.0 target. This sample refuses a non-QNX compilation. With a reachable SSH target (replace `TARGET_IP` and transfer options with the approved target connection):
+For a separate x86-64 QNX target, copy `build/qnx/qnx-smoke` and `build/qnx/qnx-wakecheck` to a writable executable directory on the target. Run these commands there.
 
 ```sh
-scp build/qnx/qnx-smoke root@TARGET_IP:/tmp/qnx-smoke
-ssh root@TARGET_IP 'uname -a; cd /tmp && ./qnx-smoke' > evidence/qnx-build/smoke-runtime.txt 2>&1
-smoke_status=$?
-printf '%s\n' "$smoke_status" > evidence/qnx-build/smoke-runtime.exit
-test "$smoke_status" -eq 0
+uname -sr
+./qnx-smoke
+./qnx-wakecheck --period-ms 10 --budget-us 1000 --samples 1000 --csv wakes.csv
+echo $?
 ```
 
-Verify that the output identifies **QNX 8.0** and shows the monotonic deadline and actual wake timestamp. A successful compile alone does not complete this milestone. Use the target console if SSH is unavailable, preserving the command and unedited output. Do not commit license files, proprietary SDK headers, system images, credentials or private IPs without review.
-
-The verified QNX guest capture used a 10 ms period, a 1 ms wake-up budget, and 1,000 releases per condition. Both conditions failed. Idle had 513 over-budget wakes and 15 skipped releases, while load had 851 over-budget wakes and 149 skips. The [run record](evidence/qnx-qemu-001/README.md) includes p99, maxima, raw CSVs and the exact environment.
+Check the OS version and smoke output before interpreting the probe results. See the [initial guest verification](evidence/qnx-qemu-001/README.md) for the original toolchain and smoke logs.
 
 ## Measurement semantics
 
@@ -89,7 +94,7 @@ No priority, policy, affinity, timer resolution, memory-locking or power-setting
 
 Copy both QNX executables, `scripts/compare.sh`, and `tests/` plus the three QNX test binaries if running tests. Run `test-timing`, `test-sleep` and `sh tests/cli.sh BIN_DIR` **on QNX**, not on the Linux cross-build host. Fixtures explicitly print `SIMULATED TEST FIXTURE`; their passing output proves timing logic, not target latency.
 
-Create `target-notes.txt` with the actual board/model or QEMU version and full launch command, VM host CPU and load, vCPU count, SDP package versions, compiler/build evidence paths, scheduler policy/priority names, affinity or adaptive partition settings, power state, and known background processes. Record any unknowns honestly. Under QEMU, retain the generated image configuration and identify its package version without redistributing proprietary images.
+Create `target-notes.txt` with the actual board/model or QEMU version and full launch command, VM host CPU and load, vCPU count, SDP package versions, compiler/build evidence paths, scheduler policy/priority names, affinity or adaptive partition settings, power state, and known background processes. Mark unknown settings explicitly. Under QEMU, retain the generated image configuration and identify its package version without redistributing proprietary images.
 
 From the target directory, assuming binaries are in `./bin`, eight visible CPUs and eight workers:
 
@@ -112,18 +117,15 @@ sh scripts/compare.sh build/host evidence/host-run-new 'macOS HOST ONLY' docs/ho
 
 Report the actual idle and loaded verdicts even if both pass, both fail or loaded lateness is smaller. QEMU demonstrates functionality; it establishes neither production-hardware latency nor a worst-case bound. An observed PASS applies only to this finite run and configuration. A FAIL gives a reproducible starting point for investigating scheduling priority, CPU placement and contention, then rerunning under the same workload.
 
-## Tests and delivery
+## Tests and documentation
 
 `make test` runs the C and shell suites, including the release gate. `make test-tools` adds Python standard-library tests for JSON and offline reporting. Test fixtures are only linked into `fixture-wakecheck`, never the released CLI. Timing values are deliberately synthetic in those tests.
 
 - [v1.0 engineering validation and exact reproduction commands](docs/engineering-validation.md)
+- [Factory replay and runnable factory, telemetry, and robotics recipes](examples/workloads/README.md)
 - [Environment and verification record](docs/environment.md)
 - [Evidence provenance and local-path redactions](evidence/README.md)
 - [Preferred Docker build/target setup](docs/docker-setup.md)
-- [Ubuntu VM setup proposal](docs/vm-setup.md)
-- [Milestones and submission readiness](docs/milestones.md)
-- [Submission description and 2:40 demo script](docs/submission.md)
+- [Demo walkthrough and evidence](docs/submission.md)
 - [Third-party material and AI assistance](THIRD_PARTY.md)
 - [MIT license](LICENSE)
-
-No dashboard, cloud service, Flutter UI or Rust toolchain is planned. Deadline: **December 15, 2026, 20:00 WAT / 19:00 UTC**; owner review target **December 14**. The official rules give December 15 at 14:00 EST and require a public open-source repo and public YouTube demo. Publication and entry remain owner-approved actions. [Official rules](https://qnx.devpost.com/rules).

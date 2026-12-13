@@ -1,20 +1,12 @@
 # Environment and verification record
 
-Discovery and implementation date: **December 8, 2026**. Raw discovery was captured at approximately 22:35 UTC / 23:35 WAT; see the timestamp in [environment-discovery.txt](../evidence/environment-discovery.txt).
+The project was cross-built with QNX SDP 8.0 and tested on a QNX 8.0.0 guest. See [v1.0 validation](../evidence/qnx-v1-validation-001/README.md) for the latest toolchain checks and [workload results](../evidence/qnx-workload-recipes-001/README.md) for the three examples.
 
-## Existing workspace and host
+## Initial host checks, December 8, 2026
 
-The initial workspace was empty, with no Git repository, license or project files. No existing work was overwritten. A local Git repository was initialized on `main`; initially it had no remotes or commits. This first section records initial discovery; the later Docker continuation and private GitHub repository are recorded below.
+Actual host: Intel MacBookAir, macOS **15.8.1** (build 24H212), Darwin 24.6.0, x86_64. Intel Core i5-1030NG7 at nominal 1.10 GHz, 8 online logical CPUs, 8 GiB RAM. Apple Clang 16.0.0 and GNU Make 3.81 were available. The first checks ran before the Docker daemon started and before QNX SDP was installed.
 
-Actual host: Intel MacBookAir, macOS **15.8.1** (build 24H212), Darwin 24.6.0, x86_64. Intel Core i5-1030NG7 at nominal 1.10 GHz, 8 online logical CPUs, 8 GiB RAM. Available disk space was about **17 GiB**. Apple clang **16.0.0** and GNU Make **3.81** are installed.
-
-`qcc`, `qemu-system-x86_64`, VirtualBox, Multipass, Lima and UTM CLI were not on PATH. No QNX environment variables were set. Targeted filename searches under Applications, /opt, local binaries, Downloads, Documents and Development found no usable QNX SDP installation, qcc executable or `.qcow2`/`.vmdk`/`.vdi` VM image. Common top-level VM/SDP directory names were checked. These searches do not establish that no remote target exists; none was supplied or connected to this workspace.
-
-Docker Desktop CLI is installed and the selected context is `desktop-linux`, but both container and image listing failed because its daemon socket does not exist. It was not started or installed. No usable Linux guest or bootable QNX target was identified. No unrelated project files were modified.
-
-[QNX's installation guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html) excludes macOS as an SDP host and requires supported x86 Linux/Windows plus a licensed account. The detailed support release-note link redirected to a login; public [QNX GA host notes](https://myqnx.com/developers/docs/relnotes8.0/com.qnx.doc.release_notes/topic/sdp8_rn.html) and [QEMU guidance](https://qnx.github.io/codelabs/setup-qsti-qemu-on-ubuntu/index.html) support choosing Ubuntu Desktop 22.04 amd64 for the proposal. No account was accessed or license accepted.
-
-## Commands actually run
+### Host commands
 
 - Discovery: `uname -a`, `uname -m`, `sw_vers`, CPU/RAM `sysctl` queries, `df -h .`, `cc --version`, `make --version`, PATH/environment checks, targeted `rg --files` searches, `docker context ls`, `docker ps -a`, `docker image ls`. [Raw host discovery](../evidence/environment-discovery.txt).
 - `make test` passed with `-O2 -std=c11 -Wall -Wextra -Wpedantic -Werror`. [Output](../evidence/host-tests.txt).
@@ -40,7 +32,7 @@ Synthetic fixtures in deterministic tests are explicitly labelled and separate f
 
 ## Docker continuation — December 9 WAT
 
-The owner asked to try Docker before provisioning a separate Ubuntu Desktop VM. QNX's [macOS container workflow](https://qnx.software/en/blog/2026/how-to-use-macos-to-develop-for-qnx) confirms that its Linux host binaries can execute in an Ubuntu container on this Mac, with SDK/tools supplied through macOS QNX Software Center. The earlier implication that a standalone Linux desktop VM was required was too narrow. The old 80 GiB allowance belongs only to that unapproved VM proposal.
+QNX's [macOS container workflow](https://qnx.software/en/blog/2026/how-to-use-macos-to-develop-for-qnx) confirms that its Linux host binaries can execute in an Ubuntu container on this Mac, with SDK/tools supplied through macOS QNX Software Center.
 
 Commands and actual results, under [docker-attempt-001](../evidence/docker-attempt-001/):
 
@@ -54,31 +46,19 @@ Commands and actual results, under [docker-attempt-001](../evidence/docker-attem
 
 The container image contains only Ubuntu/tooling dependencies, no proprietary SDK or licenses. The new launcher does not use privileged mode, mount the home directory or expose the Docker socket. Existing C source and previous macOS evidence were preserved. See [the scoped Docker setup](docker-setup.md) for mount details and exact reproduction commands.
 
-The last storage snapshot showed about **12 GiB free** on the Mac and **1.6 GiB actually allocated** to Docker's sparse disk file, which also includes engine/build-cache data. Docker reported the development image's content size as 167,137,240 bytes; that is not its complete host disk footprint. Check QSC's actual SDK download/install requirement before proceeding; the licensed SDK and QNX image have not been downloaded.
+## SDK setup
 
-## Initial blocker before the owner installed SDP
-
-The first Docker attempt lacked an installed SDP 8.0 and an activated license. The owner subsequently completed setup in QNX Software Center and installed the Linux host tools. The next section records verification after that change.
-
-## Private GitHub repository
-
-The owner authorized committing and pushing the project to the `adewuyito` GitHub account. A **private** development repository was created at [adewuyito/qnx-wakecheck](https://github.com/adewuyito/qnx-wakecheck). This is review/backup storage; public visibility, YouTube upload and hackathon submission remain unapproved.
-
-Before the initial push, the candidate files were checked for credential-like values, proprietary SDK/license files, binary artifacts and absolute local home paths. Build outputs and local-only originals are ignored. Five logs have explicitly marked local-path/session-ID redactions; their full originals were preserved in ignored `.local/evidence-originals/`. See [evidence provenance](../evidence/README.md). Timing samples and version/verdict values were preserved. The commit author uses the authenticated account's GitHub noreply address.
-
-`make test` and shell syntax checks passed before the initial commit. Those checks covered the initial host implementation.
-
+The first Docker attempt lacked an installed SDP 8.0 and an activated license. The developer subsequently completed setup in QNX Software Center and installed the Linux host tools. The next section records verification after that change.
 
 ## QNX 8.0 target verification — December 9, 2026
 
-The macOS owner activated QNX SDP 8.0 and installed the Linux x86-64 host tools. The restricted Ubuntu container used the owner’s existing activation and GCC 12.2.0 (`gcc_ntox86_64`). The compiler emitted x86-64 executables using `/usr/lib/ldqnx-64.so.2`. The optional `qconfig` command was absent. The launcher prints the compiler version directly and keeps the license’s writable working copy on tmpfs.
+The developer activated QNX SDP 8.0 and installed the Linux x86-64 host tools. The restricted Ubuntu container used the owner’s existing activation and GCC 12.2.0 (`gcc_ntox86_64`). The compiler emitted x86-64 executables using `/usr/lib/ldqnx-64.so.2`. The optional `qconfig` command was absent. The launcher prints the compiler version directly and keeps the license’s writable working copy on tmpfs.
 
 QEMU 6.2.0 booted the image generated by the installed `mkqnximage`. The guest identified itself as **QNX 8.0.0**, kernel build `2026/10/30-09:10:05EDT`, machine `x86pc`, architecture `x86_64`. `qnx-smoke` executed the absolute monotonic sleep and exited 0. The timing, interrupted-sleep fixture and CLI test groups each exited 0 on the guest. This meets the December 10 build-and-run milestone.
 
 The first SSH-based boot reached the QNX console but the forwarded SSH connection timed out. The working runner embeds the cross-built binaries in the licensed data image, starts a snapshot with one vCPU and 512 MiB RAM, and issues the test command over serial. It uses a loopback serial endpoint within a network-isolated container. Neither the generated image nor the installed SDK or license is tracked.
 
 The first serial idle/load capture was incomplete. Both probe executions produced data, but the 13-second worker expired before the harness's post-run liveness check. The runner preserves that result separately. The harness now uses a bounded window of nominal run duration plus 15 seconds and cleans the workers up as soon as capture completes.
-
 
 The second capture completed with one worker, a 25-second upper limit and one second of warmup. Both conditions used `SCHED_RR` at priority 10, a 10 ms period, 1 ms budget and 1,000 scheduled releases. Idle measured 985 wakes, with p99 12.806 ms, maximum 26.977 ms, 513 over budget and 15 skipped releases. Under load it measured 851 wakes, with p99 24.575 ms, maximum 762.673 ms, 851 over budget and 149 skipped releases. Both probes exited 1 and the harness exited 0. CSV verification independently reproduced the counts, percentile and maximum.
 

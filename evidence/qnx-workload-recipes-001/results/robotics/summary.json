@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "tool": "qnx-wakecheck",
+  "tool_version": "1.0.0",
+  "platform": {
+    "os": "QNX",
+    "version": "8.0.0",
+    "os_build": "2026/10/30-09:10:05EDT",
+    "machine": "x86pc",
+    "build_target": "qnx",
+    "backend": "QNX: CLOCK_MONOTONIC clock_nanosleep TIMER_ABSTIME",
+    "compiler": "12.2.0",
+    "clock": "CLOCK_MONOTONIC",
+    "clock_resolution_ns": 1000000,
+    "cpu_count": 1,
+    "scheduling_policy": 2,
+    "scheduling_policy_name": "SCHED_RR",
+    "scheduling_priority": 10
+  },
+  "configuration": {
+    "period_us": 5000,
+    "budget_us": 500,
+    "scheduled_releases": 1000
+  },
+  "results": {
+    "observed_wakes": 939,
+    "skipped_releases": 61,
+    "skipped_before_sleep": 0,
+    "longest_skip_sequence": 14,
+    "over_budget": 927,
+    "skip_percentage": 6.1000,
+    "over_budget_percentage": 98.7220,
+    "min_lateness_ns": 355319,
+    "p50_lateness_ns": 1252101,
+    "p90_lateness_ns": 2163704,
+    "p95_lateness_ns": 2859408,
+    "p99_lateness_ns": 6040875,
+    "max_lateness_ns": 71016626,
+    "mean_lateness_ns": 1719942
+  },
+  "verdict": {
+    "status": "FAIL",
+    "exit_code": 1,
+    "reasons": ["BUDGET_EXCEEDED", "RELEASES_SKIPPED"]
+  }
+}

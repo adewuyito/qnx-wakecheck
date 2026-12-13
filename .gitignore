@@ -19,3 +19,14 @@
 *.dmg
 *.o
 .DS_Store
+
+# Local reports, demo media and Python caches
+__pycache__/
+*.py[cod]
+/wakes.csv
+/summary.json
+/build-summary.csv
+/factory-p10-02-review.html
+/factory-report.html
+/*.mov
+/*.mp4

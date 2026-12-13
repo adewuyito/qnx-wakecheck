@@ -1,7 +1,5 @@
 # Docker route on the Intel Mac
 
-Preferred setup as of December 9, 2026 WAT (December 8 UTC). The separate Ubuntu Desktop VM proposal is a fallback and has not been approved or provisioned.
-
 QNX documents [a macOS + Ubuntu Docker build workflow](https://qnx.software/en/blog/2026/how-to-use-macos-to-develop-for-qnx), with [companion scripts](https://gitlab.com/qnx/projects/docker-mac). macOS does not execute the Linux SDP host binaries itself: QNX Software Center supplies the SDK and Linux host tools, and the container executes them. A standalone desktop VM is not required for this build route.
 
 ## What is implemented

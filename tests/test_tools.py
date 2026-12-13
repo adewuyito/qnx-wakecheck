@@ -110,10 +110,16 @@ class Integration(unittest.TestCase):
         output = self.directory / "report.html"
         self.report("--baseline", PAIR / "idle.csv", "--candidate", PAIR / "loaded.csv",
                     "--baseline-summary", PAIR / "idle.txt", "--candidate-summary", PAIR / "loaded.txt",
-                    "--manifest", PAIR / "manifest.txt", "--historical", "--output", output)
+                    "--manifest", PAIR / "manifest.txt", "--historical", "--factory-replay",
+                    "--gap-threshold-ms", "50", "--output", output)
         text = output.read_text()
         for fragment in ("Historical evidence", "Both runs fail", "51.451 ms", "90.291 ms",
-                         "326", "QNX 8.0 x86_64 QEMU TCG", "Scheduled release index", "20 log-spaced"):
+                         "326", "QNX 8.0 x86_64 QEMU TCG", "Scheduled release index", "20 log-spaced",
+                         "Factory sensor polling replay", "QNX 8.0.0", "10 ms period · 1 ms budget",
+                         "277,719,004 ns", "releases 3 → 4", "854 / 1,000 observed wakes",
+                         "321,660,637 ns", "releases 658 → 659", "674 / 1,000 observed wakes",
+                         "10 of 853 intervals above 50 ms", "16 of 673 intervals above 50 ms",
+                         "Time from schedule epoch (ms)", "Longest skip sequence"):
             self.assertIn(fragment, text)
         self.assertNotIn("<script", text)
         self.assertNotIn("http", text)
@@ -149,6 +155,37 @@ class Integration(unittest.TestCase):
         with summary.open("w") as stream:
             self.probe("skip", "--samples", "3", "--csv", raw, expected=1, stdout=stream)
         self.report("--input", raw, "--summary", summary, "--output", self.directory / "current.html")
+
+    def test_no_interval_with_fewer_than_two_wakes(self):
+        raw, summary, output = [self.directory / name for name in ("wakes.csv", "summary.json", "report.html")]
+        for mode, scheduled, observed, status in [("equal", 1, 1, 0), ("all-skipped", 5, 0, 1)]:
+            with self.subTest(mode=mode):
+                self.probe(mode, "--samples", str(scheduled), "--csv", raw, "--json", summary,
+                           expected=status, stdout=subprocess.DEVNULL)
+                self.report("--input", raw, "--summary", summary, "--output", output)
+                html = output.read_text()
+                self.assertIn("Longest interval unavailable", html)
+                self.assertIn(f"{observed} / {scheduled} observed wakes", html)
+                self.assertNotIn('class="interval-plot"', html)
+
+    def test_interval_preserves_nanoseconds_and_uses_wakes(self):
+        raw = self.directory / "large-monotonic-clock.csv"
+        output = self.directory / "single.html"
+        epoch = (1 << 64) - 20_000_000
+        rows = [(1, 0, 0), (2, 0, 0), (4, 100000, 0), (5, 1999999, 1), (7, 0, 0)]
+        with raw.open("w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(["release_index", "deadline_ns", "wake_ns", "lateness_ns", "skipped_after"])
+            for release, late, skipped in rows:
+                deadline = epoch + release * 1_000_000
+                writer.writerow([release, deadline, deadline + late, late, skipped])
+        self.report("--input", raw, "--period-ms", "1", "--budget-us", "1000", "--samples", "7",
+                    "--gap-threshold-ms", "1", "--output", output)
+        html = output.read_text()
+        self.assertIn("title='2,899,999 ns'>2.900 ms", html)
+        self.assertIn("releases 4 → 5 · 5 / 7 observed wakes", html)
+        self.assertIn("Median interval 1.000 ms · 2 of 4 intervals above 1 ms", html)
+        self.assertIn("Longest skip sequence</th><td>1", html)
 
 
 if __name__ == "__main__":
